@@ -128,6 +128,22 @@ const ESSAIS = {
     await p.goto(SITE + '/ou-je-l-ai-mis/semer.html'); await p.evaluate(k => localStorage.setItem(k, '{"objets":[],"pieces":[]}'), CLE);
     assert.equal(await p.evaluate(() => new Promise(ok => { const f = document.createElement('iframe'); f.src = 'transfert.html'; addEventListener('message', e => ok(e.data)); f.onload = () => { f.contentWindow.postMessage({ type: 'donne' }, '*'); setTimeout(() => ok('rien'), 500); }; document.body.append(f); })), 'rien');
   },
+  async enquete(p, o) {
+    // un objet jamais noté : on l'élimine endroit par endroit, puis il se range tout seul
+    await p.click('#bCherche'); await p.fill('#q', "où est l'escabeau"); await o.voir('recherche'); await p.click('[data-enquete="escabeau"]'); await p.waitForSelector('#bPasLa'); await p.waitForTimeout(900); await o.voir('question');
+    const lu = () => p.textContent('#feuille h2'), vus = [await lu()]; assert.equal(await p.locator('#scene .piece.sel').count(), 1); assert.ok(await p.locator('#scene .piece.on').count() > 3);
+    for (let i = 0; i < 3; i++) { await p.click('#bPasLa'); vus.push(await lu()); } assert.equal(new Set(vus).size, 4); assert.ok(!vus.some(v => /Tiroir|Poches|Vide/.test(v)), 'un escabeau ne tient pas dans un tiroir'); await p.waitForTimeout(900); await o.voir('quatrieme');
+    while (!await p.locator('#scene [data-p=cuisine].on').isVisible() || /voiture|parents/.test(await p.textContent('#feuille .ou'))) await p.click('#bPasLa'); await p.click('#scene [data-p=cuisine]'); assert.match(await p.textContent('#feuille .ou'), /cuisine/); const ici = (await lu()).replace(' ?', ''); await p.click('#bTrouve'); await o.message("c'est noté"); await p.waitForSelector('[data-modif]');
+    let s = await o.lu(); assert.equal(s.objets.length, 1); assert.equal(s.objets[0].nom, 'Escabeau'); assert.equal(s.objets[0].piece, 'cuisine'); assert.equal(s.objets[0].precis, ici);
+    // l'objet a bougé : son endroit noté n'est plus proposé, l'endroit trouvé remplace l'ancien
+    await o.voir('fiche'); await p.click('[data-enquete]'); await p.waitForSelector('#bPasLa'); const d = await lu(); assert.notEqual(d.replace(' ?', ''), ici); await p.click('#bTrouve'); await p.waitForSelector('[data-modif]'); s = await o.lu(); assert.equal(s.objets.length, 1); assert.match(s.objets[0].avant, /Cuisine/); await p.click('#mot button'); assert.equal((await o.lu()).objets[0].piece, 'cuisine'); await p.click('#feuille [data-enquete]'); await p.waitForSelector('#bPasLa'); await p.click('#bTrouve'); await p.waitForSelector('[data-modif]'); await o.maison();
+    // un endroit déjà utilisé pour le même genre d'objet passe devant, avec la raison
+    await o.ranger('Marteau', () => p.fill('#fPrecis', 'Caisse rouge')); await o.maison(); await p.click('#bCherche'); await p.fill('#q', 'tournevis'); await p.click('#res [data-enquete]'); await p.waitForSelector('#bPasLa'); assert.match(await p.textContent('#feuille'), /Tu y ranges déjà : Escabeau/); await p.click('#bPasLa'); assert.match(await p.textContent('#feuille'), /Caisse rouge.*Tu y ranges déjà : Boîte à outils/s);
+    // jusqu'au bout, puis le reste de la maison, puis le bouton Retour
+    for (let i = 0; i < 11; i++) await p.click('#bPasLa'); await o.voir('bilan'); await p.click('#bEncore'); while (await p.locator('#bPasLa').count()) await p.click('#bPasLa'); assert.match(await p.textContent('#feuille'), /fait le tour/);
+    await p.click('#bAilleurs'); assert.equal(await p.inputValue('#fNom'), 'Tournevis'); await p.click('#pRange .ferme'); assert.equal(await p.locator('#scene.zoom').count(), 0);
+    await p.click('#bCherche'); await p.fill('#q', 'doudou'); await p.click('#res [data-enquete]'); await p.waitForSelector('#bPasLa'); await p.goBack(); await p.waitForTimeout(300); assert.equal(await p.locator('#scene.enq').count(), 0); assert.equal(await p.locator('#feuille.vue').count(), 0);
+  },
   async compte(p, o, c) {
     const mail = `essai-${p.viewportSize().width}@exemple.fr`, serveur = () => SB.compte(mail);
     const connecter = async (p, o) => { if (!await p.isVisible('#pCompte')) { await p.click('#bChez'); await p.click('#chez [data-page=pCompte]'); } await p.fill('#fMail', mail); await p.click('#bMail'); await p.fill('#fCode', '000000'); await p.click('#bValide'); await p.waitForFunction(() => /pas le bon/.test(document.querySelector('#faute').textContent)); await p.fill('#fCode', '123456'); await p.click('#bValide'); await o.message('Te voilà connecté'); };
