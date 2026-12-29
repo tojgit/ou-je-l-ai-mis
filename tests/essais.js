@@ -7,12 +7,15 @@ const RACINE = path.join(__dirname, '..'), ANCIENNE = path.join(__dirname, 'anci
 const fichier = (r, base, nom) => { const f = path.join(base, nom.endsWith('/') ? nom + 'index.html' : nom); return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] || 'application/octet-stream' }) : r.fulfill({ status: 404, body: '' }); };
 const CLE = 'ouJeLaiMis.v1', VUES = process.env.VUES;
 
+const SB = require('./faux-supabase.js');
+
 async function essai(b, nom, taille, f, options = {}) {
   const c = await b.newContext({ viewport: taille, hasTouch: true, timezoneId: 'Europe/Paris', serviceWorkers: 'block', reducedMotion: 'reduce', acceptDownloads: true, ...options });
   await c.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.origin + '/' === U) return fichier(r, RACINE, u.pathname);
     if (u.origin === SITE && u.pathname.startsWith('/ou-je-l-ai-mis/')) return fichier(r, ANCIENNE, u.pathname.slice(15));
+    if (u.origin === SB.url) return SB.repondre(r, u);
     if (u.origin === SITE && u.pathname === '/carnet/articles.json') return r.fulfill({ json: [], headers: { 'access-control-allow-origin': '*' } });
     return r.abort();
   });
@@ -29,6 +32,10 @@ async function essai(b, nom, taille, f, options = {}) {
   catch (e) { process.exitCode = 1; console.log('NON', nom, taille.width, e.message.slice(0, 500), erreurs); if (VUES) await p.screenshot({ path: `${VUES}/echec-${nom}.png` }); }
   await c.close();
 }
+
+essai.autre = async (c, f) => {
+  const b = c.browser(), code = process.exitCode; await essai(b, 'compte, 2e appareil', c.pages()[0].viewportSize(), f); if (process.exitCode && !code) throw new Error('2e appareil');
+};
 
 const ESSAIS = {
   async rangement(p, o) {
@@ -120,6 +127,39 @@ const ESSAIS = {
     // une autre page ne peut rien lire
     await p.goto(SITE + '/ou-je-l-ai-mis/semer.html'); await p.evaluate(k => localStorage.setItem(k, '{"objets":[],"pieces":[]}'), CLE);
     assert.equal(await p.evaluate(() => new Promise(ok => { const f = document.createElement('iframe'); f.src = 'transfert.html'; addEventListener('message', e => ok(e.data)); f.onload = () => { f.contentWindow.postMessage({ type: 'donne' }, '*'); setTimeout(() => ok('rien'), 500); }; document.body.append(f); })), 'rien');
+  },
+  async compte(p, o, c) {
+    const mail = `essai-${p.viewportSize().width}@exemple.fr`, serveur = () => SB.compte(mail);
+    const connecter = async (p, o) => { if (!await p.isVisible('#pCompte')) { await p.click('#bChez'); await p.click('#chez [data-page=pCompte]'); } await p.fill('#fMail', mail); await p.click('#bMail'); await p.fill('#fCode', '000000'); await p.click('#bValide'); await p.waitForFunction(() => /pas le bon/.test(document.querySelector('#faute').textContent)); await p.fill('#fCode', '123456'); await p.click('#bValide'); await o.message('Te voilà connecté'); };
+    const calme = () => p.waitForTimeout(1700), fermer = async p => { while (await p.locator('.page.vue').count()) await p.click('.page.vue .ferme'); };
+    const revenir = (p) => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    // un objet avec photo, noté avant le compte, y entre
+    await o.voir('accueil'); await o.ranger('Passeports', async () => { await p.setInputFiles('#f1', PHOTO); await p.click('#cp'); await p.fill('#fPrecis', 'Tiroir'); }); await o.maison();
+    await p.click('#bChez'); await o.voir('chez'); await p.click('#chez [data-page=pCompte]'); await o.voir('mail'); await connecter(p, o); await o.voir('connecte'); await calme();
+    assert.equal(serveur().donnees.objets.length, 1); assert.match(serveur().donnees.objets[0].photo, /^[0-9a-f]{40}$/); assert.equal(serveur().photos.size, 1); assert.doesNotMatch(JSON.stringify(serveur().donnees), /data:image/);
+    // deuxième téléphone, avec son propre objet
+    await essai.autre(c, async (p2, o2) => {
+      await o2.ranger('Tente'); await o2.maison(); await connecter(p2, o2); await o2.message('1 objet retrouvé'); await fermer(p2); await p2.waitForTimeout(1500);
+      assert.deepEqual((await o2.lu()).objets.map(x => x.nom).sort(), ['Passeports', 'Tente']); await p2.click('#bCherche'); await p2.waitForSelector('#res img'); await fermer(p2);
+      // chacun change une chose sans réseau, puis les deux se retrouvent
+      await fermer(p); await revenir(p); await calme(); assert.equal((await o.lu()).objets.length, 2);
+      SB.coupe = true;
+      const modifier = async (p, nom, f) => { await p.click('#bCherche'); await p.fill('#q', nom); await p.click('#res .rang'); await p.waitForSelector('[data-modif]'); await f(); };
+      await modifier(p, 'Passeports', async () => { await p.click('[data-modif]'); await p.fill('#fPrecis', 'Coffre'); await p.click('#bOk'); await o.maison(); });
+      await modifier(p2, 'Passeports', async () => { await p2.click('[data-modif]'); await p2.click('#plus summary'); await p2.fill('#fValeur', '86'); await p2.click('#bOk'); await o2.maison(); });
+      await modifier(p2, 'Tente', () => p2.click('[data-oter]')); await calme();
+      SB.coupe = false; await p2.waitForTimeout(5000);
+      await revenir(p2); await calme(); await revenir(p); await calme(); await revenir(p2); await calme();
+      for (const x of [o, o2]) { const l = (await x.lu()).objets; assert.equal(l.length, 1); assert.equal(l[0].precis, 'Coffre'); assert.equal(l[0].valeur, 86); assert.equal(l[0].photo, 1); }
+      const ecrits = serveur().version; await revenir(p); await revenir(p2); await calme(); assert.equal(serveur().version, ecrits, 'rien à dire : rien écrit');
+      // un objet ajouté là-bas pendant une saisie ici : la saisie n'est pas dérangée
+      await p.click('#bRange'); await p.fill('#quoi', 'Perceuse'); await p.keyboard.press('Enter'); await o2.ranger('Escabeau'); await o2.maison(); await p2.waitForTimeout(1500);
+      await revenir(p); await calme(); assert.equal(await p.inputValue('#fNom'), 'Perceuse'); if (await p.isDisabled('#bOk')) await p.click('#mini [data-p=salon]'); await p.click('#bOk'); await o.maison(); await calme(); await calme();
+      assert.deepEqual((await o.lu()).objets.map(x => x.nom).sort(), ['Escabeau', 'Passeports', 'Perceuse']);
+    });
+    // la session revient au démarrage, puis déconnexion : les objets restent ici
+    await p.reload(); await p.waitForTimeout(800); await p.click('#bChez'); assert.match(await p.textContent('#chez'), new RegExp(mail)); await p.click('#chez [data-page=pCompte]'); await p.click('#bDeco'); await o.message('déconnecté'); assert.equal((await o.lu()).objets.length, 3);
+    await connecter(p, o); assert.equal((await o.lu()).objets.length, 3); await p.click('#bSuppr'); await o.voir('supprimer'); await p.click('#bSuppr2'); await o.message('Compte supprimé'); assert.equal(serveur(), undefined); assert.equal((await o.lu()).objets.length, 3);
   },
   async largeur(p) { for (const b of ['#bChez', '#bRange', '#bCherche']) { await p.click(b); assert.ok(await p.evaluate(() => [...document.querySelectorAll('.page.vue .corps')].every(e => e.scrollWidth <= e.clientWidth))); await p.click('.page.vue .ferme'); } },
 };

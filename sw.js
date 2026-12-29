@@ -1,7 +1,7 @@
 // Service worker : l'appli marche hors ligne après la première visite.
 // À CHAQUE NOUVELLE VERSION : changer le numéro ci-dessous et VERSION dans index.html.
-const PREFIXE = 'ou-je-l-ai-mis-', CACHE = PREFIXE + 'v2';
-const FICHIERS = ['./', './manifest.webmanifest', './confidentialite.html', './icons/icon-192.png', './icons/icon-512.png',
+const PREFIXE = 'ou-je-l-ai-mis-', CACHE = PREFIXE + 'v3';
+const FICHIERS = ['./', './manifest.webmanifest', './confidentialite.html', './vendor/supabase.js', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png', './fonts/gabarito-latin.woff2', './fonts/figtree-latin.woff2'];
 
 self.addEventListener('install', e => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const garde = await cache.match(req, { ignoreSearch: true }) || (/\/index\.html$/.test(url.pathname) ? await cache.match('./') : undefined);
-    if (garde && /\/(fonts|icons)\//.test(url.pathname)) return garde; // ne changent qu'avec une nouvelle version
+    if (garde && /\/(fonts|icons|vendor)\//.test(url.pathname)) return garde; // ne changent qu'avec une nouvelle version
     const reseau = fetch(req).then(res => {
       if (res.ok) cache.put(url.origin + url.pathname, res.clone());
       return res;
