@@ -1,8 +1,10 @@
 // Service worker : l'appli marche hors ligne après la première visite.
 // À CHAQUE NOUVELLE VERSION : changer le numéro ci-dessous et VERSION dans index.html.
-const PREFIXE = 'ou-je-l-ai-mis-', CACHE = PREFIXE + 'v2';
-const FICHIERS = ['./', './manifest.webmanifest', './confidentialite.html', './icons/icon-192.png', './icons/icon-512.png',
-  './icons/apple-touch-icon.png', './fonts/gabarito-latin.woff2', './fonts/figtree-latin.woff2'];
+const PREFIXE = 'ou-je-l-ai-mis-', CACHE = PREFIXE + 'v4';
+const FICHIERS = ['./', './manifest.webmanifest', './confidentialite.html', './vendor/supabase.js', './icons/icon-192.png', './icons/icon-512.png',
+  './icons/apple-touch-icon.png', './fonts/gabarito-latin.woff2', './fonts/figtree-latin.woff2',
+  // les solutions quand c'est vraiment perdu, lisibles sans réseau
+  './perdu/', ...['cles', 'doudou', 'carte-vitale', 'carte-identite', 'permis-de-conduire', 'carte-grise', 'passeport'].map(x => './perdu/' + x + '/')];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS.map(u => new Request(u, { cache: 'reload' })))));
@@ -22,7 +24,7 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const garde = await cache.match(req, { ignoreSearch: true }) || (/\/index\.html$/.test(url.pathname) ? await cache.match('./') : undefined);
-    if (garde && /\/(fonts|icons)\//.test(url.pathname)) return garde; // ne changent qu'avec une nouvelle version
+    if (garde && /\/(fonts|icons|vendor)\//.test(url.pathname)) return garde; // ne changent qu'avec une nouvelle version
     const reseau = fetch(req).then(res => {
       if (res.ok) cache.put(url.origin + url.pathname, res.clone());
       return res;
