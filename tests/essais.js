@@ -118,8 +118,8 @@ const ESSAIS = {
     }), [CLE, photo]);
     // l'ancienne adresse renvoie vers la nouvelle, qui reprend tout
     await p.goto(SITE + '/ou-je-l-ai-mis/?installer'); await p.waitForURL(U + '**'); await o.message('Tes 2 objets ont suivi'); await p.waitForTimeout(400);
-    let s = await o.lu(); assert.equal(s.objets.length, 2); assert.equal(s.code, '1357'); assert.equal(s.mode, 'sombre'); assert.ok(s.pieces.includes('box'));
-    await p.goto(U); await p.click('#bCherche'); await p.waitForSelector('#res img'); await p.click('#pCherche .ferme');
+    let s = await o.lu(); assert.equal(s.objets.length, 2); assert.equal(s.code, '1357'); assert.equal(s.mode, 'sombre'); assert.ok(s.pieces.includes('box')); await p.waitForFunction(() => !document.querySelector('iframe'));
+    await p.goto(U); await p.click('#bCherche'); await p.waitForSelector('#res img'); await p.click('#pCherche .ferme'); await p.waitForTimeout(400); // le retour dans l'historique se termine
     // l'ancienne copie est effacée ; un objet ajouté après coup là-bas rejoint les autres sans doublon
     await p.goto(SITE + '/ou-je-l-ai-mis/semer.html'); assert.equal(await p.evaluate(k => localStorage.getItem(k), CLE), null);
     await p.evaluate(k => localStorage.setItem(k, JSON.stringify({ objets: [{ id: 'o1', nom: 'Vieux', piece: 'bureau' }, { id: 'o3', nom: 'Tente', piece: 'cave' }], pieces: ['cave'] })), CLE);
