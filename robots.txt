@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ou-je-l-ai-mis.tiroirdeshabitudes.com/sitemap.xml

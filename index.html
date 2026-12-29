@@ -393,7 +393,7 @@ function cadrer(r,z,bas){const W=svg.clientWidth,Hh=svg.clientHeight,e=Math.min(
  return[r.x-ox/e,r.y-oy/e,W/e,Hh/e]}
 function vue(){const W=svg.clientWidth,Hh=svg.clientHeight;
  if(focus&&P.r[focus]){const a=P.r[focus],w=Math.min(a.w,a.toit?170:150);return cadrer({x:a.x+a.w/2-w/2,y:a.y-6,w,h:a.h+12},{x:0,y:10,w:W,h:Hh*.4-12})}
- const h=E?8:document.querySelector('header').offsetHeight,d=E?$('feuille').offsetHeight:$('dock').offsetHeight;
+ const h=E||T?8:document.querySelector('header').offsetHeight,d=E||T?$('feuille').offsetHeight:$('dock').offsetHeight;
  if(cote)return cadrer({x:A-8,y:P.sol-174,w:378,h:330},{x:4,y:h,w:W-8,h:Hh-h-d-12},1);
  return cadrer({x:-12,y:-9,w:384,h:P.bas+24},{x:4,y:h,w:W-8,h:Hh-h-d-12},1)}
 function aller(net){const a=vb,b=vue(),t0=performance.now(),dur=net||!a||matchMedia('(prefers-reduced-motion:reduce)').matches?0:720;cancelAnimationFrame(raf);
@@ -411,7 +411,7 @@ function bandeau(){const l=alertes(),a=l[0];$('sortis').innerHTML=!S.objets.leng
  `<button class="sorti" data-voir><span><b>${l.length} choses à voir</b> : ${esc(l.map(x=>x.n).join(', '))}</span><i>Voir</i></button>`}
 function boutonsCote(){const n=LIEUX.some(k=>S.pieces.includes(k));$('cotes').hidden=!n;document.querySelector('header h1').classList.toggle('court',n);if(!n)cote=0;$('cotes').querySelectorAll('button').forEach(b=>{b.classList.toggle('ok',+b.dataset.cote===cote);b.setAttribute('aria-pressed',+b.dataset.cote===cote)})}
 function tourner(c){if(c===cote||$('cotes').hidden)return;cote=c;boutonsCote();aller()}
-function dessiner(){boutonsCote();P=plan();svg.innerHTML=maison(P);bandeau();lumiere(focus);aller(true);if(E)question()}
+function dessiner(){boutonsCote();P=plan();svg.innerHTML=maison(P);bandeau();lumiere(focus);aller(true);if(E)question();else if(T)maisonTrois()}
 /* ---- feuille du bas ---- */
 let jeton=0;const attendre=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms));
 const vigSecret=()=>'<span class="vig"><svg viewBox="0 0 80 80">'+ill('secret')+'</svg></span>';
@@ -440,10 +440,10 @@ function feuillePret(o){PR={id:o.id,rappel:30};const qui=[...new Set(S.objets.ma
 function placerMarque(b,o,contain){const v=b.querySelector('.vis'),im=b.querySelector('img');if(!v||!im)return;const f=()=>{const W=im.clientWidth,h=im.clientHeight,e=Math[contain?'min':'max'](W/im.naturalWidth,h/im.naturalHeight);v.style.left=im.offsetLeft+W/2+(o.marque.x-.5)*im.naturalWidth*e+'px';v.style.top=im.offsetTop+h/2+(o.marque.y-.5)*im.naturalHeight*e+'px'};im.complete&&im.naturalWidth?f():im.onload=f}
 const montrer=b=>{$('feuille').classList.toggle('vue',b)};
 async function ouvrirPiece(k){const j=++jeton;focus=k;cote=+estAilleurs(k);boutonsCote();svg.classList.add('zoom');feuillePiece(k);poser(null);lumiere('');aller();montrer(true);await attendre(420);if(j!==jeton)return;lumiere(k);poser(k,dans(k).filter(o=>!o.sorti&&!cache(o)))}
-async function ouvrirObjet(id,rapide){if(E)quitterEnquete();const o=S.objets.find(x=>x.id===id),j=++jeton;if(!o)return;if(cache(o))return code('Objet discret',()=>ouvrirObjet(id,rapide));fermerPages();const lp=pl(o),meme=focus===lp;focus=lp;cote=+estAilleurs(lp);boutonsCote();svg.classList.add('zoom');
+async function ouvrirObjet(id,rapide){if(E||T)quitterEnquete();const o=S.objets.find(x=>x.id===id),j=++jeton;if(!o)return;if(cache(o))return code('Objet discret',()=>ouvrirObjet(id,rapide));fermerPages();const lp=pl(o),meme=focus===lp;focus=lp;cote=+estAilleurs(lp);boutonsCote();svg.classList.add('zoom');
  if(meme&&rapide){feuilleObjet(o);montrer(true);poser(lp,o.sorti?[]:[o]);return}
  montrer(false);poser(null);lumiere('');await attendre(380);if(j!==jeton)return;aller();await attendre(700);if(j!==jeton)return;lumiere(lp);feuilleObjet(o);montrer(true);await attendre(200);if(j===jeton)poser(lp,o.sorti?[]:[o])}
-function rentrer(){jeton++;focus=null;if(E)quitterEnquete();svg.classList.remove('zoom');montrer(false);poser(null);lumiere(null);aller()}
+function rentrer(){jeton++;focus=null;if(E||T)quitterEnquete();svg.classList.remove('zoom');montrer(false);poser(null);lumiere(null);aller()}
 /* ---- pages ---- */
 let pile=[];const RENDU={pChez:()=>chez(),pCompte:()=>compte(),pInst:()=>installer(),pSauve:()=>sauvegarde(),pVoir:()=>voir(),pInv:()=>inventaire(),pCartons:()=>cartons()};
 const flou=()=>document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
@@ -496,6 +496,7 @@ function liste(){const q=$('quoi').value.trim(),C=cats();$('cats').style.display
    Chaque thème liste ses endroits, du plus au moins courant. Les rangements de la personne passent devant. */
 const COUSSINS='Sous les coussins du canapé',POCHES='Poches des manteaux',SAC='Dans un sac',ARMOIRE='Haut de l\'armoire',BAZAR='Tiroir à bazar';
 const THEMES={
+cartes:{r:/^(vitale|identite|permis|bancaire|bleue|portefeuille)$/,l:[['entree','Fond du portefeuille'],['entree',POCHES],['entree',SAC],['voiture','Boîte à gants'],['bureau','Sur le scanner'],['sdb','Avec les ordonnances'],['chambre','Poches des pantalons'],['bureau','Tiroir du haut'],['cuisine',BAZAR],['voiture','Sous le siège'],['salon',COUSSINS],['salon','Commode'],['chambre','Dans une valise']]},
 cles:{r:/^(cles?|clefs?|trousseau|badge|bip)$/,l:[['entree','Vide-poche'],['entree',POCHES],['entree',SAC],['cuisine',BAZAR],['salon',COUSSINS],['chambre','Poches des pantalons'],['voiture','Sous le siège'],['bureau','Tiroir du haut'],['chambre','Table de nuit'],['garage','Établi']]},
 tele:{r:/^(telecommandes?|manettes?)$/,l:[['salon',COUSSINS],['salon','Sous le canapé'],['salon','Meuble télé'],['chambre','Dans les draps'],['cuisine','Plan de travail'],['enfant','Coffre à jouets'],['chambre','Table de nuit'],['salon','Bibliothèque']]},
 quotidien:{r:/^(lunettes?|telephone|portable|portefeuille|porte|ecouteurs?|casque|montre|sac|parapluie|agenda|stylo|livre|liseuse|tablette)$/,l:[['salon',COUSSINS],['entree','Vide-poche'],['chambre','Table de nuit'],['cuisine','Plan de travail'],['entree',POCHES],['entree',SAC],['sdb','Rebord du lavabo'],['voiture','Sous le siège'],['bureau','Sur le bureau'],['voiture','Boîte à gants'],['chambre','Dans les draps']]},
@@ -514,7 +515,7 @@ voyage:{r:/^(valises?|duvets?|tente|camping|plage|parasol|siege|ski|skis|raquett
 const PAR_CAT={Papiers:'papiers','Clés':'cles',Bricolage:'outils','Électronique':'elec',Cuisine:'cuisine','Fêtes':'fetes',Voyage:'voyage','Sport et saisons':'voyage','Santé':'sante','Précieux':'bijou',Enfants:'enfant'};
 /* thème et dessin d'un objet d'après son nom */
 function deviner(nom){const w=mots(nom);let m=null,s=0;for(const[c,l]of LISTE)for(const x of l){const n=note(x[0],x[3]||'',w);if(n>s){s=n;m={illu:x[1],cat:c}}}
- const t=Object.keys(THEMES).find(k=>w.some(x=>THEMES[k].r.test(x)));return{theme:t||(m&&PAR_CAT[m.cat])||null,illu:m?m.illu:({cles:'cle',bijou:'bijou',papiers:'doc',voiture:'carte',elec:'chargeur',habits:'hiver',outils:'outils',sante:'trousse',enfant:'jouet',fetes:'guirlande',voyage:'valise'})[t]||'boite'}}
+ const t=Object.keys(THEMES).find(k=>w.some(x=>THEMES[k].r.test(x)));return{theme:t||(m&&PAR_CAT[m.cat])||null,illu:m?m.illu:({cartes:'carte',cles:'cle',bijou:'bijou',papiers:'doc',voiture:'carte',elec:'chargeur',habits:'hiver',outils:'outils',sante:'trousse',enfant:'jouet',fetes:'guirlande',voyage:'valise'})[t]||'boite'}}
 /* un escabeau n'est pas dans un tiroir */
 const GROS=/^(escabeau|echelle|perceuse|visseuse|scie|valises?|duvets?|tente|sapin|velo|skis?|raquettes?|parasol|siege|aspirateur|ventilateur|imprimante|raclette|fondue|robot|mixeur|poele|casserole|plats?|glaciere|thermos|bottes?|chaussures?|manteaux?|vestes?|pulls?|robes?|casque|outils|pompe|rallonge|couette|poussette|cartable|disque|camping|plage)$/,PETIT=/tiroir|vide poche|poches|coussins|gants|table de nuit|pharmacie|lavabo|toilette|pres de l evier|classeur|plan de travail|draps|dans un sac|sous le siege|bureau$/;
 let E=null;
@@ -543,11 +544,30 @@ function trouveIci(){const q=E.i,id=E.id;let o=S.objets.find(x=>x.id===id);const
  if(o){o.avant=cartonDe(o)?PIECES[o.piece].n:ou(o);Object.assign(o,{piece:q.k,precis:q.l,date:Date.now(),photo:null,marque:null});['sorti','pret','carton','par'].forEach(k=>delete o[k])}
  else{const n=E.nom[0].toUpperCase()+E.nom.slice(1);o={id:'o'+Date.now(),nom:n,piece:q.k,precis:q.l,photo:null,marque:null,facture:null,illu:E.illu,mots:'',secret:false,important:false,valeur:null,date:Date.now()};S.objets.push(o);
   if(!LISTE.concat([['',S.perso]]).some(c=>c[1].some(m=>plat(m[0])===plat(n))))S.perso.unshift([n,E.illu,q.k,''])}
- const n=E.faits+1,ok=garder();quitterEnquete();dessiner();ouvrirObjet(o.id);mot(!ok?'Mémoire du téléphone pleine, pas enregistré':n<2?'Trouvé du premier coup, et c\'est noté':'Trouvé, et c\'est noté pour la prochaine fois',avant&&ok?'Annuler':null,avant&&(()=>{const i=S.objets.findIndex(x=>x.id===id);if(i<0)return;S.objets[i]=avant;garder();dessiner();ouvrirObjet(id)}),4000)}
+ const n=E.faits+1,ok=garder();quitterEnquete();dessiner();if(ok&&!avant&&S.objets.length<4&&!S.masques.includes('trois')&&proposerTrois(o))return;ouvrirObjet(o.id);mot(!ok?'Mémoire du téléphone pleine, pas enregistré':n<2?'Trouvé du premier coup, et c\'est noté':'Trouvé, et c\'est noté pour la prochaine fois',avant&&ok?'Annuler':null,avant&&(()=>{const i=S.objets.findIndex(x=>x.id===id);if(i<0)return;S.objets[i]=avant;garder();dessiner();ouvrirObjet(id)}),4000)}
 function trouveAilleurs(){const e=E,o=S.objets.find(x=>x.id===e.id);rentrer();if(o)ranger(Object.assign({},o,{piece:null,precis:'',photo:null,marque:null}));else ranger({nom:e.nom[0].toUpperCase()+e.nom.slice(1),illu:e.illu,perso:true})}
-function quitterEnquete(){E=null;svg.classList.remove('enq');$('feuille').classList.remove('petite');svg.querySelectorAll('.piece').forEach(g=>{g.style.removeProperty('--f');g.classList.remove('sel')})}
+function quitterEnquete(){E=T=null;svg.classList.remove('enq');$('feuille').classList.remove('petite');svg.querySelectorAll('.piece').forEach(g=>{g.style.removeProperty('--f');g.classList.remove('sel')})}
+/* ---- « trois choses » : après une première trouvaille, on note d'une touche ce qu'on ne veut plus chercher ---- */
+let T=null;
+const IDEES=['Passeports','Clé de secours','Carte grise','Carnet de santé','Piles','Livret de famille','Trousse de secours','Boîte à outils','Factures et garanties','Valises'];
+const modele=n=>{for(const[,l]of LISTE)for(const m of l)if(m[0]===n)return m};
+const dansApp=()=>window.top===window;
+function proposerTrois(o){const l=IDEES.filter(n=>!S.objets.some(x=>plat(x.nom)===plat(n)));if(l.length<3)return false;
+ S.masques=S.masques.concat('trois');garder();T={l,i:-1,faits:0,o};
+ $('feuille').innerHTML=`<div class="corps"><p class="quand" style="margin:0 0 6px">${esc(o.nom)}, c'est noté</p><h2 style="font-size:25px">Trois choses à ne plus jamais chercher ?</h2><p class="quand" style="font-size:16px">Une touche sur la bonne pièce pour chacune, et c'est fini.</p></div><div class="pied"><button class="plein l" id="bTroisNon">Pas maintenant</button><button class="plein j" id="bTroisOui">D'accord</button></div>`;
+ focus=null;jeton++;montrer(true);maisonTrois();return true}
+function maisonTrois(){svg.classList.add('zoom','enq');$('feuille').classList.add('petite');svg.querySelectorAll('.piece').forEach(g=>{const n=S.objets.some(o=>pl(o)===g.dataset.p&&!o.secret);g.classList.remove('noir','clic','sel');g.classList.toggle('on',n);g.style.setProperty('--f',n?1:.22)});cote=0;boutonsCote();poser(null);aller()}
+function trois(){T.i++;if(T.faits>=3||T.i>=T.l.length)return finTrois();const n=T.l[T.i];
+ $('feuille').innerHTML=`<div class="corps"><p class="quand" style="margin:0 0 6px">${T.faits+1} sur 3</p><h2 style="font-size:27px">${esc(n)}</h2><p class="ou" style="margin:5px 0 0;font-size:17px">C'est dans quelle pièce ?</p><p class="quand">Touche-la dans la maison.</p></div><div class="pied"><button class="plein l" id="bTroisStop">Terminer</button><button class="plein l" id="bTroisSuite">Autre chose</button></div>`;maisonTrois()}
+function rangerTrois(k){if(T.i<0||T.pause)return;const t=T,m=modele(t.l[t.i]);t.pause=true;S.objets.push({id:'o'+Date.now(),nom:m[0],piece:k,precis:'',photo:null,marque:null,facture:null,illu:m[1],mots:m[3]||'',secret:false,important:false,valeur:null,date:Date.now()});
+ if(!garder()){rentrer();return mot('Mémoire du téléphone pleine, pas enregistré')}t.faits++;maisonTrois();svg.querySelector(`[data-p="${k}"]`).classList.add('sel');poser(k,[{illu:m[1]}]);
+ $('feuille').querySelector('.ou').textContent=PIECES[k].d[0].toUpperCase()+PIECES[k].d.slice(1)+', c\'est noté';$('feuille').querySelector('.corps .quand:last-child').textContent='';
+ setTimeout(()=>{if(T===t){t.pause=false;trois()}},900)}
+function finTrois(){if(!T.faits)return rentrer();T.i=-1;const n=T.faits,pose=!installee();
+ $('feuille').innerHTML=`<div class="corps"><p class="quand" style="margin:0 0 6px">${n===1?'Une chose':n===2?'Deux choses':'Trois choses'} que tu ne chercheras plus</p><h2 style="font-size:25px">${pose?'Garde la maison sous la main':'La maison s\'en souvient'}</h2><p class="quand" style="font-size:16px">${pose?'Pose l\'appli sur ton écran d\'accueil. Le jour où tu cherches, elle est à une touche.':'Le jour où tu cherches, demande-lui.'}</p></div><div class="pied">${pose?'<button class="plein l" id="bTroisStop2">Plus tard</button><button class="plein j" id="bTroisInst">Ajouter</button>':'<button class="plein j" id="bTroisStop2">Voir la maison</button>'}</div>`;maisonTrois();bandeau()}
+function versInstall(){if(!dansApp())return window.top.location.href=new URL('./?installer',location.href).href;rentrer();page('pInst')}
 /* le nom à noter d'après ce qui a été tapé ou dit : « où est l'escabeau » donne « escabeau » */
-const nomDe=q=>q.trim().split(/\s+/).map(w=>w.replace(/^([ldj]|qu)['’]/i,'')).filter(w=>plat(w)&&!VIDES.test(plat(w))).join(' ').slice(0,60)||q.trim().slice(0,60);
+const nomDe=q=>{const l=q.trim().split(/\s+/),sec=w=>w.replace(/^([ldj]|qu)['’]/i,'');while(l.length&&(!plat(l[0])||VIDES.test(plat(l[0]))||VIDES.test(plat(sec(l[0])))))l.shift();if(l.length)l[0]=sec(l[0]);return(l.join(' ')||q.trim()).slice(0,60)};
 /* ---- ranger ---- */
 let B={};
 function ranger(b){B=Object.assign({nom:'',piece:null,precis:'',photo:null,marque:null,id:null,illu:'boite',mots:'',perso:false,secret:false,important:false,valeur:'',facture:null},b);if(B.piece&&!S.pieces.includes(B.piece))B.piece=null;
@@ -624,8 +644,8 @@ const remplacer=(n,t)=>{const av=S;S=n;focus=null;svg.classList.remove('zoom');m
 async function reprendre(f){if(!f)return;let n=null;try{const d=JSON.parse(await f.text());n=d&&d.appli==='ou-je-l-ai-mis'?lire(d.donnees):null}catch(e){}
  $('f4').value='';if(!n)return mot('Ce fichier n\'est pas une sauvegarde de l\'appli');n.objets.forEach(o=>['photo','facture'].forEach(c=>{if(o[c]===1)o[c]=null}));remplacer(n,`${n.objets.length} objet${n.objets.length>1?'s repris':' repris'}`);sauvegarde()}
 /* ---- bouton Retour du téléphone : ferme la page ou la pièce avant de quitter l'appli ---- */
-const veille=()=>{if(aPoser&&calme())synchroBientot(300);const la=!!(history.state&&history.state.dedans),ouv=pile.length||focus||E;if(ouv&&!la)history.pushState({dedans:1},'');else if(!ouv&&la)history.back()};
-addEventListener('popstate',()=>{if(pile.length)reculer();else if(focus||E)rentrer();veille()});
+const veille=()=>{if(aPoser&&calme())synchroBientot(300);const la=!!(history.state&&history.state.dedans),ouv=pile.length||focus||E||T;if(ouv&&!la)history.pushState({dedans:1},'');else if(!ouv&&la)history.back()};
+addEventListener('popstate',()=>{if(pile.length)reculer();else if(focus||E||T)rentrer();veille()});
 let tm;function mot(t,b,f,ms){const m=$('mot');m.innerHTML=`<span>${esc(t)}</span>${b?`<button>${b}</button>`:''}`;if(b)m.querySelector('button').onclick=()=>{m.classList.remove('vue');f()};m.classList.toggle('bas',pile[pile.length-1]==='pCherche');m.classList.add('vue');clearTimeout(tm);tm=setTimeout(()=>{m.classList.remove('vue');if(aPoser)synchroBientot(300)},ms||(b?6000:2800))}
 /* ---- l'heure : couleurs du décor, interpolées entre huit moments calés sur le vrai lever et coucher du soleil ---- */
 const VARS=['--ciel','--cielm','--ciel2','--c1','--c2','--c3','--pre','--terre','--cadre','--cadre2','--toit','--toit2','--rue','--teinte','--nuage'],NOMB=['--pteinte','--lampes','--voile','--etoiles','--vitres','--nuages'];
@@ -660,11 +680,12 @@ addEventListener('pointerup',e=>{if(glisse===null)return;const d=e.clientX-gliss
 $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.target,b=t.closest('button,.piece,#cp');
  if(!b){if(t.closest('#scene')&&focus)rentrer();return}
  const d=b.dataset;
- if(b.classList.contains('piece')){if(b.closest('#mini')){B.piece=d.p;mini();pret()}else if(b.closest('#scene'))E?allerPiece(d.p):focus?rentrer():ouvrirPiece(d.p);return}
+ if(b.classList.contains('piece')){if(b.closest('#mini')){B.piece=d.p;mini();pret()}else if(b.closest('#scene'))E?allerPiece(d.p):T?rangerTrois(d.p):focus?rentrer():ouvrirPiece(d.p);return}
  if(b.id==='retour')return rentrer();
  if(b.id==='bPasLa')return pasLa();if(b.id==='bTrouve')return trouveIci();if(b.id==='bAilleurs')return trouveAilleurs();if(b.id==='bArrete')return rentrer();if(b.id==='bEncore'){E.lot=1e3;E.i=reste()[0];return question()}
+ if(b.id==='bTroisOui'||b.id==='bTroisSuite')return T.pause||trois();if(b.id==='bTroisNon'||b.id==='bTroisStop2')return rentrer();if(b.id==='bTroisStop')return T.pause||finTrois();if(b.id==='bTroisInst')return versInstall();
  if('enquete'in d)return enqueter(d.enquete,d.pour);
- if(b.id==='bCherche'){$('q').value='';chercher();page('pCherche');$('q').focus();return}
+ if(b.id==='bCherche'){$('q').value='';$('q').placeholder='Passeport, rallonge…';chercher();page('pCherche');$('q').focus();return}
  if(b.id==='bRange')return choisir();if(b.id==='bChez')return page('pChez');if('premier'in d)return choisir();
  if(b.id==='bMail')return envoyerMail();if(b.id==='bValide')return validerCode();if(b.id==='bAutre'){vueC='mail';return compte()}if(b.id==='bDeco')return deconnecter();if(b.id==='bSuppr')return confirmerSuppr();if(b.id==='bGarde')return compte();if(b.id==='bSuppr2')return supprimerCompte();
  if(b.id==='bInst'){const p=invite;invite=null;p.prompt();return}
@@ -712,7 +733,7 @@ $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.t
 const cur=()=>{const m=document.querySelector('#feuille [data-modif]');return m&&m.dataset.modif};
 $('tel').addEventListener('change',e=>{if(e.target.type==='file'){if(e.target.id==='f4')reprendre(e.target.files[0]);else lirePhoto(e.target.files[0],e.target.id==='f3')}});
 $('tel').addEventListener('click',()=>setTimeout(veille));
-$('tel').addEventListener('keydown',e=>{if(e.key==='Escape'){pile.length?reculer():(focus||E)&&rentrer()}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('piece')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Enter'&&e.target.id==='q'){const r=$('res').querySelector('.rang');if(r)r.click()}if(e.key==='Enter'&&e.target.id==='fMail')envoyerMail();if(e.key==='Enter'&&e.target.id==='fCode')validerCode()});
+$('tel').addEventListener('keydown',e=>{if(e.key==='Escape'){pile.length?reculer():(focus||E||T)&&rentrer()}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('piece')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Enter'&&e.target.id==='q'){const r=$('res').querySelector('.rang,[data-enquete]');if(r)r.click()}if(e.key==='Enter'&&e.target.id==='fMail')envoyerMail();if(e.key==='Enter'&&e.target.id==='fCode')validerCode()});
 $('quoi').addEventListener('input',liste);$('quoi').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('quoi').value.trim())$('liste').querySelector('[data-modele],[data-manuel]').click()});$('q').addEventListener('input',()=>{chercher()});$('fNom').addEventListener('input',pret);
 /* ---- compte facultatif : les mêmes objets sur plusieurs appareils ----
    L'appli travaille toujours sur S, ici. C.base est le dernier état commun avec le compte ; ce qui a changé ici = la différence
@@ -749,7 +770,7 @@ function poserNuage(M,c){const ici=new Map(S.objets.map(o=>[o.id,o])),connues=ne
  for(const o of n.objets)for(const k of CH){const h=voulu.get(o.id)[k]||null,a=ici.get(o.id);if(a&&(avant.get(o.id)[k]||null)===h&&a[k])o[k]=a[k];else if(h&&connues.has(h))o[k]=connues.get(h);else if(/^[0-9a-f]{40}$/.test(h))attente[o.id+'.'+k]=h}
  S=n;c.attente=attente;return true}
 /* on ne change pas les objets sous les doigts : rien n'est posé pendant une saisie, une fiche ouverte ou un « Annuler » */
-const calme=()=>!focus&&!E&&!($('mot').classList.contains('vue')&&$('mot').querySelector('button'))&&!pile.some(p=>['pQuoi','pRange','pCartons','pCode'].includes(p));
+const calme=()=>!focus&&!E&&!T&&!($('mot').classList.contains('vue')&&$('mot').querySelector('button'))&&!pile.some(p=>['pQuoi','pRange','pCartons','pCode'].includes(p));
 const redessiner=()=>{dessiner();const h=pile[pile.length-1];if(h==='pCherche')chercher();else if(h!=='pCompte'&&RENDU[h])RENDU[h]()};
 async function client(){if(sb)return sb;
  /* le navigateur garde en mémoire un chargement raté : on change d'adresse pour réessayer */
@@ -851,7 +872,10 @@ function reunir(v){const vide=!S.objets.length,ids=new Set(S.objets.map(o=>o.id)
  S.objets.push(...plus);S.pieces=[...new Set(S.pieces.concat(plus.map(o=>o.piece),v.cartons.map(c=>c.piece)))];S.perso.push(...v.perso.filter(m=>!S.perso.some(x=>plat(x[0])===plat(m[0]))));
  S.amis=[...new Set(S.amis.concat(v.amis))].slice(0,8);S.masques=[...new Set(S.masques.concat(v.masques))];S.code=S.code||v.code;return plus.length}
 chargerPhotos().then(()=>{menage();dessiner();demenager();demarrerCompte();new ResizeObserver(()=>aller(true)).observe($('tel'));document.fonts&&document.fonts.ready.then(()=>aller(true));
- if(new URLSearchParams(location.search).has('installer')&&!installee()){history.replaceState(null,'',location.pathname);page('pInst');veille()}});
+ if(new URLSearchParams(location.search).has('installer')&&!installee()){history.replaceState(null,'',location.pathname);page('pInst');veille()}else raccourci()});
+/* adresses directes : raccourcis de l'icône (?chercher, ?perdu, ?ranger) et pages « J'ai perdu… » (?enquete=clés) */
+function raccourci(){const q=new URLSearchParams(location.search),x=q.get('enquete');if(!['enquete','chercher','perdu','ranger'].some(k=>q.has(k)))return;history.replaceState(null,'',location.pathname);
+ if(x&&nomDe(x))enqueter(nomDe(x));else if(q.has('ranger'))$('bRange').click();else{$('bCherche').click();if(!q.has('chercher'))$('q').placeholder='Qu\'as-tu perdu ?'}veille()}
 addEventListener('storage',e=>{if(e.key===CLE&&e.newValue)recharger()});
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(reg=>{
  const dire=()=>mot('Une nouvelle version est prête','Mettre à jour',()=>{if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING')},20000);

@@ -133,7 +133,7 @@ const ESSAIS = {
     await p.click('#bCherche'); await p.fill('#q', "où est l'escabeau"); await o.voir('recherche'); await p.click('[data-enquete="escabeau"]'); await p.waitForSelector('#bPasLa'); await p.waitForTimeout(900); await o.voir('question');
     const lu = () => p.textContent('#feuille h2'), vus = [await lu()]; assert.equal(await p.locator('#scene .piece.sel').count(), 1); assert.ok(await p.locator('#scene .piece.on').count() > 3);
     for (let i = 0; i < 3; i++) { await p.click('#bPasLa'); vus.push(await lu()); } assert.equal(new Set(vus).size, 4); assert.ok(!vus.some(v => /Tiroir|Poches|Vide/.test(v)), 'un escabeau ne tient pas dans un tiroir'); await p.waitForTimeout(900); await o.voir('quatrieme');
-    while (!await p.locator('#scene [data-p=cuisine].on').isVisible() || /voiture|parents/.test(await p.textContent('#feuille .ou'))) await p.click('#bPasLa'); await p.click('#scene [data-p=cuisine]'); assert.match(await p.textContent('#feuille .ou'), /cuisine/); const ici = (await lu()).replace(' ?', ''); await p.click('#bTrouve'); await o.message("c'est noté"); await p.waitForSelector('[data-modif]');
+    while (!await p.locator('#scene [data-p=cuisine].on').isVisible() || /voiture|parents/.test(await p.textContent('#feuille .ou'))) await p.click('#bPasLa'); await p.click('#scene [data-p=cuisine]'); assert.match(await p.textContent('#feuille .ou'), /cuisine/); const ici = (await lu()).replace(' ?', ''); await p.click('#bTrouve'); await p.click('#bTroisNon'); assert.equal(await p.locator('#feuille.vue').count(), 0); await p.click('#bCherche'); await p.fill('#q', 'escabeau'); await p.click('#res .rang'); await p.waitForSelector('[data-modif]');
     let s = await o.lu(); assert.equal(s.objets.length, 1); assert.equal(s.objets[0].nom, 'Escabeau'); assert.equal(s.objets[0].piece, 'cuisine'); assert.equal(s.objets[0].precis, ici);
     // l'objet a bougé : son endroit noté n'est plus proposé, l'endroit trouvé remplace l'ancien
     await o.voir('fiche'); await p.click('[data-enquete]'); await p.waitForSelector('#bPasLa'); const d = await lu(); assert.notEqual(d.replace(' ?', ''), ici); await p.click('#bTrouve'); await p.waitForSelector('[data-modif]'); s = await o.lu(); assert.equal(s.objets.length, 1); assert.match(s.objets[0].avant, /Cuisine/); await p.click('#mot button'); assert.equal((await o.lu()).objets[0].piece, 'cuisine'); await p.click('#feuille [data-enquete]'); await p.waitForSelector('#bPasLa'); await p.click('#bTrouve'); await p.waitForSelector('[data-modif]'); await o.maison();
@@ -143,6 +143,20 @@ const ESSAIS = {
     for (let i = 0; i < 11; i++) await p.click('#bPasLa'); await o.voir('bilan'); await p.click('#bEncore'); while (await p.locator('#bPasLa').count()) await p.click('#bPasLa'); assert.match(await p.textContent('#feuille'), /fait le tour/);
     await p.click('#bAilleurs'); assert.equal(await p.inputValue('#fNom'), 'Tournevis'); await p.click('#pRange .ferme'); assert.equal(await p.locator('#scene.zoom').count(), 0);
     await p.click('#bCherche'); await p.fill('#q', 'doudou'); await p.click('#res [data-enquete]'); await p.waitForSelector('#bPasLa'); await p.goBack(); await p.waitForTimeout(300); assert.equal(await p.locator('#scene.enq').count(), 0); assert.equal(await p.locator('#feuille.vue').count(), 0);
+  },
+  async perdu(p, o) {
+    // une page « J'ai perdu… » : l'enquête part toute seule dans son cadre, puis trois choses à noter, puis l'installation
+    await p.goto(U + 'perdu/cles/'); assert.match(await p.textContent('h1'), /clés/); const m = p.frameLocator('iframe'); await m.locator('#bPasLa').waitFor(); await o.voir('page'); await p.screenshot({ path: '/tmp/perdu-entiere.png', fullPage: true });
+    assert.match(await m.locator('#feuille').textContent(), /Clés/); await m.locator('#bPasLa').click(); await m.locator('#bTrouve').click(); await m.locator('#bTroisOui').waitFor(); await o.voir('trois'); await m.locator('#bTroisOui').click();
+    assert.match(await m.locator('#feuille h2').textContent(), /Passeports/); await o.voir('question'); await m.locator('#scene [data-p=bureau]').click(); await m.locator('text=2 sur 3').waitFor();
+    const avant = await m.locator('#feuille h2').textContent(); await m.locator('#bTroisSuite').click(); assert.notEqual(await m.locator('#feuille h2').textContent(), avant);
+    await m.locator('#scene [data-p=cuisine]').click(); await m.locator('text=3 sur 3').waitFor(); await m.locator('#scene [data-p=chambre]').click(); await m.locator('#bTroisInst').waitFor(); await o.voir('fin'); await m.locator('#bTroisInst').click();
+    await p.waitForSelector('#pInst.vue, #pInst.on, #inst p'); const s = await o.lu(); assert.equal(s.objets.length, 4); assert.equal(s.objets[1].piece, 'bureau'); assert.ok(s.masques.includes('trois'));
+    await p.goto(U + 'perdu/carte-identite/'); await p.frameLocator('iframe').locator('#bPasLa').waitFor(); assert.match(await p.frameLocator('iframe').locator('#feuille').textContent(), /Carte d'identité, on cherche/);
+    // la page d'accueil des objets perdus, puis les raccourcis de l'icône
+    await p.goto(U + 'perdu/'); await p.waitForTimeout(400); await p.fill('input[name=enquete]', 'ma télécommande'); await p.click('form button'); await p.frameLocator('iframe').locator('#bPasLa').waitFor(); assert.match(await p.frameLocator('iframe').locator('#feuille').textContent(), /Télécommande.*canapé/s); await o.voir('accueil');
+    for (const [q, vu] of [['chercher', '#q'], ['perdu', '#q[placeholder^="Qu"]'], ['ranger', '#quoi']]) { await p.goto(U + '?' + q); await p.waitForSelector(vu, { state: 'visible' }); assert.equal(new URL(p.url()).search, ''); }
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   },
   async compte(p, o, c) {
     const mail = `essai-${p.viewportSize().width}@exemple.fr`, serveur = () => SB.compte(mail);

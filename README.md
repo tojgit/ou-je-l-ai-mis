@@ -7,6 +7,8 @@ Retrouver ce qu'on range rarement : on cherche, la lampe de la bonne pièce s'al
 - Tout est enregistré sur l'appareil : clés `ouJeLaiMis.v1…` (localStorage) et base `ou-je-l-ai-mis` (IndexedDB, photos). Ne pas les renommer, les objets des utilisateurs y sont.
 - Compte facultatif : une ligne par compte dans `oj_comptes` (Supabase, projet commun aux applis du Tiroir), les photos dans le dossier privé `ou-je-l-ai-mis`. L'appli fusionne ce qui a changé ici avec ce qui a changé ailleurs (`fusion`), objet par objet. SQL et fonction de ménage des photos : `supabase/`. L'adresse de l'appli doit être dans les « Redirect URLs » de Supabase Auth ; le modèle d'e-mail commun est dans le dépôt de Séances.
 - L'enquête (`THEMES`, `pistes`, `enqueter`) : pour un objet introuvable, l'appli propose un endroit à la fois. L'ordre vient d'une liste d'endroits courants par genre d'objet, puis des rangements déjà notés. Tout est calculé sur l'appareil.
+- Pages « J'ai perdu… » (`perdu/`) : écrites par `node outils/perdu.js`, avec `sitemap.xml` et `robots.txt`. Chacune ouvre l'appli dans un cadre avec `?enquete=…`. Les démarches (prix, délais) sont à relire une fois par an.
+- Adresses directes, utilisées par les raccourcis de l'icône : `?perdu`, `?chercher`, `?ranger`, `?installer`.
 - `vendor/supabase.js` (copié de `cetait-quand`) n'est chargé que si l'on se connecte.
 - Les feuillets du Carnet n'apparaissent que si l'article est dans https://tiroirdeshabitudes.com/carnet/articles.json.
 - Jusqu'au 28/12/2026 l'appli vivait sur tiroirdeshabitudes.com/ou-je-l-ai-mis/. `demenager()` y reprend les objets restés là, avec `transfert.html` du dépôt du site (copie d'essai dans `tests/ancienne-adresse/`). À retirer après le 30/06/2027.
