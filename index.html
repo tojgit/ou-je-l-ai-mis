@@ -161,6 +161,7 @@ details{margin-top:22px;background:var(--carte);border-radius:20px;padding:0 16p
 .faute{color:var(--rouge);font-weight:600;min-height:24px;margin:8px 0}.sorti.deja{background:none;justify-content:center;min-height:44px;margin-top:2px;color:#fff;text-decoration:underline;text-underline-offset:3px;font-weight:600}.sorti.deja span{flex:none}
 /* enquête */
 #feuille.petite{height:auto;min-height:216px}#feuille.petite .corps{padding-bottom:4px}
+.hautE{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-12px 0 -4px}.hautE .quand{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hautE button{flex:none;min-height:44px;font-weight:600;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
 #scene.enq .plaque{opacity:1}#tel #scene.enq .piece :is(.cone,.halo){opacity:var(--f,0);transition:opacity .6s}#tel #scene.enq .piece .nuit{opacity:calc(.9 - var(--f,0)*.9);transition:opacity .6s}#scene.enq .plaque circle,#scene.enq .plaque .num{display:none}
 #tel #scene.enq .piece.sel .halo{animation:cherche 1.8s ease-in-out infinite alternate}@keyframes cherche{to{opacity:.55}}
 /* encoches et barre de gestes */
@@ -529,17 +530,22 @@ function pistes(nom,theme,o){const gros=mots(nom).some(x=>GROS.test(x)),m=new Ma
  for(const k of S.pieces)PIECES[k].p.forEach((l,i)=>pose(k,l,base[k]-i*.04));
  if(o&&!o.carton)m.delete(cleP(o.piece,o.precis||''));return[...m.values()].sort((a,b)=>b.p-a.p)}
 function enqueter(nom,id){const o=id&&S.objets.find(x=>x.id===id);if(o)nom=o.nom;const d=deviner(nom),l=pistes(nom,d.theme,o);
- E={nom,id:id||null,illu:o?o.illu:d.illu,l,faits:0,lot:Math.min(12,l.length),i:l[0]||null};focus=null;jeton++;fermerPages();svg.classList.add('zoom','enq');montrer(true);$('feuille').classList.add('petite');$('feuille').innerHTML='';
+ E={nom,id:id||null,illu:o?o.illu:d.illu,l,faits:0,lot:4,i:l[0]||null};focus=null;jeton++;fermerPages();svg.classList.add('zoom','enq');montrer(true);$('feuille').classList.add('petite');$('feuille').innerHTML='';
  cote=0;boutonsCote();svg.querySelectorAll('.piece').forEach(g=>g.style.setProperty('--f',0));poser(null);aller();const j=jeton;attendre(620).then(()=>{if(E&&j===jeton)question()})}
 const reste=k=>E.l.filter(x=>!x.vu&&(!k||x.k===k));
 function eclairer(){const r=reste(),max=r.length?r[0].p:1,rang_=[...new Set(r.map(x=>x.k))];
- svg.querySelectorAll('.piece').forEach(g=>{const k=g.dataset.p,m=reste(k)[0],actuel=E.i&&E.i.k===k,f=actuel?1:m&&(m.p>.35||E.lot>12)?Math.max(.12,.62*Math.min(1,m.p/max)-.05*rang_.indexOf(k)):0;g.classList.toggle('on',f>0);g.classList.remove('noir','clic');g.classList.toggle('sel',!!actuel);g.style.setProperty('--f',f.toFixed(2))})}
-function question(){const q=E.i;if(!q||E.faits>=E.lot&&!E.libre)return bilan();
- $('feuille').innerHTML=`<div class="corps"><p class="quand" style="margin:0 0 6px">${esc(E.nom[0].toUpperCase()+E.nom.slice(1))}, on cherche ${E.faits?'encore':'ensemble'}</p><h2 style="font-size:27px">${esc(q.l)} ?</h2><p class="ou" style="margin:5px 0 0;font-size:17px">${esc(PIECES[q.k].d[0].toUpperCase()+PIECES[q.k].d.slice(1))}</p><p class="quand">${esc(q.dit||(estAilleurs(q.k)?'On regarde aussi hors de la maison.':'Touche une autre pièce pour y chercher d\'abord.'))}</p></div><div class="pied"><button class="plein l" id="bPasLa">Pas là</button><button class="plein j" id="bTrouve">Trouvé !</button></div>`;
+ svg.querySelectorAll('.piece').forEach(g=>{const k=g.dataset.p,m=reste(k)[0],actuel=E.i&&E.i.k===k,f=actuel?1:m&&(m.p>.35||E.faits>=8)?Math.max(.12,.62*Math.min(1,m.p/max)-.05*rang_.indexOf(k)):0;g.classList.toggle('on',f>0);g.classList.remove('noir','clic');g.classList.toggle('sel',!!actuel);g.style.setProperty('--f',f.toFixed(2))})}
+function question(){const q=E.i;if(!q||E.faits>=E.lot)return bilan();
+ $('feuille').innerHTML=`<div class="corps"><div class="hautE"><span class="quand">${esc(E.nom[0].toUpperCase()+E.nom.slice(1))}</span><button id="bPerdu">Vraiment perdu ?</button></div><h2 style="font-size:27px">${esc(q.l)} ?</h2><p class="ou" style="margin:5px 0 0;font-size:17px">${esc(PIECES[q.k].d[0].toUpperCase()+PIECES[q.k].d.slice(1))}</p><p class="quand">${esc(q.dit||(estAilleurs(q.k)?'On regarde aussi hors de la maison.':'Touche une autre pièce pour y chercher d\'abord.'))}</p></div><div class="pied"><button class="plein l" id="bPasLa">Pas là</button><button class="plein j" id="bTrouve">Trouvé !</button></div>`;
  const c=+estAilleurs(q.k);if(c!==cote){cote=c;boutonsCote()}aller();eclairer();poser(q.k,[{illu:E.illu}])}
 function pasLa(){E.i.vu=true;E.faits++;const k=E.i.k;/* une pièce choisie du doigt est vérifiée jusqu'au bout */E.i=(E.libre===k&&reste(k)[0])||reste()[0]||null;if(E.libre&&(!E.i||E.i.k!==k))E.libre=null;question()}
 function allerPiece(k){const x=reste(k)[0];if(!x)return mot(`Tu as déjà tout vérifié ${PIECES[k].d}`);E.i=x;E.libre=k;question()}
-function bilan(){const encore_=reste().length;E.i=null;eclairer();poser(null);$('feuille').innerHTML=`<div class="corps"><h2 style="font-size:25px">${encore_?'Pas dans les endroits les plus courants':'On a fait le tour'}</h2><p class="quand" style="font-size:16px">${E.faits} endroit${E.faits>1?'s':''} vérifié${E.faits>1?'s':''}. ${encore_?'On peut continuer pièce par pièce.':'Quelqu\'un l\'a peut-être emprunté ou déplacé.'}</p><div class="liens"><button class="lien" id="bAilleurs">Je l'ai trouvé ailleurs</button></div></div><div class="pied"><button class="plein l" id="bArrete">Arrêter</button>${encore_?'<button class="plein j" id="bEncore">Continuer</button>':''}</div>`;aller()}
+function bilan(){const encore_=reste().length;E.pause=E.i;E.i=null;eclairer();poser(null);$('feuille').innerHTML=`<div class="corps"><div class="hautE"><span class="quand">${E.faits} endroit${E.faits>1?'s':''} vérifié${E.faits>1?'s':''}</span><button id="bAilleurs">Trouvé ailleurs</button></div><h2 style="font-size:27px">Toujours rien ?</h2><p class="quand" style="font-size:16px">${encore_?'On peut encore chercher, ou voir tout de suite quoi faire s\'il est vraiment perdu.':'On a fait le tour de la maison. Voyons quoi faire maintenant.'}</p></div><div class="pied">${encore_?'<button class="plein l" id="bEncore">Chercher encore</button>':'<button class="plein l" id="bArrete">Arrêter</button>'}<button class="plein j" id="bPerdu">Que faire ?</button></div>`;aller()}
+/* vraiment perdu : les solutions sont sur la page perdu/<objet>/, juste sous la maison quand on y est déjà */
+const PAGES_PERDU=[['carte-vitale',/^vitale$/],['carte-identite',/^identite$/],['permis-de-conduire',/^permis$/],['carte-grise',/^grise$/],['passeport',/^passeports?$/],['cles',/^(cles?|clefs?|trousseau|badge)$/],['doudou',/^(doudou|peluches?)$/]];
+function solutions(){const w=mots(E.nom),x=PAGES_PERDU.find(([,r])=>w.some(m=>r.test(m))),slug=x?x[0]+'/':'',la='/perdu/'+slug;
+ if(!dansApp())try{const t=window.top,s=t.document.getElementById('solutions');if(s&&t.location.pathname===la){s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return s.focus({preventScroll:true})}}catch(e){}
+ window.top.location.href=new URL(la+'#solutions',location.href).href}
 function trouveIci(){const q=E.i,id=E.id;let o=S.objets.find(x=>x.id===id);const avant=o&&structuredClone(o);
  if(o){o.avant=cartonDe(o)?PIECES[o.piece].n:ou(o);Object.assign(o,{piece:q.k,precis:q.l,date:Date.now(),photo:null,marque:null});['sorti','pret','carton','par'].forEach(k=>delete o[k])}
  else{const n=E.nom[0].toUpperCase()+E.nom.slice(1);o={id:'o'+Date.now(),nom:n,piece:q.k,precis:q.l,photo:null,marque:null,facture:null,illu:E.illu,mots:'',secret:false,important:false,valeur:null,date:Date.now()};S.objets.push(o);
@@ -682,7 +688,7 @@ $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.t
  const d=b.dataset;
  if(b.classList.contains('piece')){if(b.closest('#mini')){B.piece=d.p;mini();pret()}else if(b.closest('#scene'))E?allerPiece(d.p):T?rangerTrois(d.p):focus?rentrer():ouvrirPiece(d.p);return}
  if(b.id==='retour')return rentrer();
- if(b.id==='bPasLa')return pasLa();if(b.id==='bTrouve')return trouveIci();if(b.id==='bAilleurs')return trouveAilleurs();if(b.id==='bArrete')return rentrer();if(b.id==='bEncore'){E.lot=1e3;E.i=reste()[0];return question()}
+ if(b.id==='bPasLa')return pasLa();if(b.id==='bTrouve')return trouveIci();if(b.id==='bAilleurs')return trouveAilleurs();if(b.id==='bArrete')return rentrer();if(b.id==='bEncore'){E.lot=E.faits+4;E.i=E.pause||reste()[0];return question()}if(b.id==='bPerdu')return solutions();
  if(b.id==='bTroisOui'||b.id==='bTroisSuite')return T.pause||trois();if(b.id==='bTroisNon'||b.id==='bTroisStop2')return rentrer();if(b.id==='bTroisStop')return T.pause||finTrois();if(b.id==='bTroisInst')return versInstall();
  if('enquete'in d)return enqueter(d.enquete,d.pour);
  if(b.id==='bCherche'){$('q').value='';$('q').placeholder='Passeport, rallonge…';chercher();page('pCherche');$('q').focus();return}
