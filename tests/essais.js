@@ -175,6 +175,18 @@ const ESSAIS = {
     const t = await c.newCDPSession(p), doigt = (type, x, y) => t.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }), a = milieu(await cadre('cuisine')); await doigt('touchStart', ...a); await p.waitForTimeout(560); const v = milieu(await cadre('cave')); await doigt('touchMove', (a[0] + v[0]) / 2, (a[1] + v[1]) / 2); await doigt('touchMove', ...v); await pause(); await doigt('touchEnd'); await pause(); assert.equal(await etage('cuisine'), 0);
     await p.reload(); await p.waitForSelector('#scene .piece'); assert.equal(await etage('cuisine'), 0);
   },
+  async doubles(p, o) {
+    // le même objet à deux endroits : deux fiches qui se connaissent
+    await o.ranger('Ciseaux', async () => { await p.click('#mini [data-p=salon]'); }); await p.click('[data-aussi]'); assert.equal(await p.inputValue('#fNom'), 'Ciseaux'); assert.ok(await p.isDisabled('#bOk')); await p.click('#mini [data-p=cuisine]'); await p.click('#bOk');
+    await p.waitForSelector('#feuille.vue [data-prend]'); assert.deepEqual((await o.lu()).objets.map(x => [x.nom, x.piece]), [['Ciseaux', 'salon'], ['Ciseaux', 'cuisine']]); assert.match(await p.textContent('#feuille'), /Tu en as aussi ici/); await o.voir('fiche');
+    await p.click('#feuille .rang'); await p.waitForFunction(() => /salon/i.test(document.querySelector('#feuille .ou')?.textContent)); await o.maison();
+    await p.click('#bCherche'); await p.fill('#q', 'ciseaux'); assert.equal(await p.locator('#res .rang').count(), 2); await o.voir('cherche'); await p.click('.page.vue .ferme');
+    // depuis une autre pièce, l'objet déjà rangé ailleurs s'ajoute ; dans la même, sa fiche s'ouvre
+    const poser = async k => { await p.click(`#scene [data-p=${k}]`); await p.click('[data-ici]'); await p.click('[data-modele="Valises"]'); };
+    await poser('cave'); await p.click('#bOk'); await p.waitForSelector('[data-prend]'); await o.maison(); await poser('garage'); await p.click('#bOk'); await p.waitForSelector('[data-prend]'); await o.maison(); await poser('garage'); await p.waitForSelector('#feuille.vue [data-prend]'); assert.equal((await o.lu()).objets.length, 4);
+    // en supprimer un laisse l'autre
+    await p.click('[data-oter]'); assert.deepEqual((await o.lu()).objets.filter(x => x.nom === 'Valises').map(x => x.piece), ['cave']);
+  },
   async piecesCompte(p, o, c) {
     // les pièces créées et retouchées suivent le compte ; un appareil resté en 1.4 ne les perd pas
     const mail = `pieces-${p.viewportSize().width}@exemple.fr`, serveur = () => SB.compte(mail), calme = () => p.waitForTimeout(1700), revenir = p => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

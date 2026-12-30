@@ -574,7 +574,8 @@ function feuilleObjet(o){const c=cartonDe(o),lieu=np(o.piece);
  $('feuille').innerHTML=`<div class="corps"><div class="obj"><button class="grande" id="grande" aria-label="Agrandir la photo">${img(o)}${o.marque&&o.photo?`<i class="vis"></i>`:''}</button><div><h2>${esc(o.nom)}</h2><p class="ou etiq">${esc(c?`Carton ${c.n}, ${pour(c.piece)}`:o.precis||lieu)}</p>
  <p class="quand">${o.pret?`Prêté à ${esc(o.pret.qui)} ${quand(o.sorti)}`:o.sorti?'Sorti '+quand(o.sorti):(o.precis&&!c?lieu+', rangé ':'Rangé ')+(o.par?`par ${esc(o.par)} `:'')+quand(o.date)}${o.verif&&o.verif>o.date?', vérifié '+quand(o.verif):''}</p></div></div>
  ${o.valeur||o.facture?`<p class="quand" style="margin-top:12px">${[o.valeur&&'Valeur : '+euro(o.valeur),o.facture&&'facture en photo'].filter(Boolean).join(', ')}</p>`:''}${o.avant?`<p class="quand" style="margin-top:12px">Avant : ${esc(o.avant)}</p>`:''}
- <div class="liens">${o.sorti?'':`<button class="lien" data-preter="${o.id}">${ic('prete')}Je le prête</button><button class="lien" data-enquete="" data-pour="${o.id}">${ic('loupe')}Il n'y est pas</button>`}<button class="lien" data-modif="${o.id}">${ic('edit')}Modifier</button><button class="lien r" data-oter="${o.id}">${ic('bin')}Supprimer</button></div></div>
+ ${(l=>l.length?`<h3 class="lab" style="margin-top:14px">Tu en as aussi ici</h3>${l.map(x=>rang(x,'')).join('')}`:'')(cache(o)?[]:memes(o.nom).filter(x=>x!==o))}
+ <div class="liens">${o.sorti?'':`<button class="lien" data-preter="${o.id}">${ic('prete')}Je le prête</button><button class="lien" data-enquete="" data-pour="${o.id}">${ic('loupe')}Il n'y est pas</button>`}<button class="lien" data-aussi="${o.id}"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>J'en ai aussi ailleurs</button><button class="lien" data-modif="${o.id}">${ic('edit')}Modifier</button><button class="lien r" data-oter="${o.id}">${ic('bin')}Supprimer</button></div></div>
  <div class="pied">${o.sorti?`<button class="plein j" data-remis="${o.id}">${o.pret?`${esc(o.pret.qui)} me l'a rendu`:'Je l\'ai remis à sa place'}</button>`:`<button class="plein" data-prend="${o.id}">Je le prends</button>`}</div>`;placerMarque($('grande'),o)}
 let PR={};
 function feuillePret(o){PR={id:o.id,rappel:30};const qui=[...new Set(S.objets.map(x=>x.pret&&x.pret.qui).concat(S.amis||[]).filter(Boolean))].slice(0,4);
@@ -609,7 +610,7 @@ function note(nom,reste,ms){const n=plat(nom).split(' '),r=plat(reste).split(' '
  for(const m of ms){const e=m.length>4,t=l=>l.some(w=>w&&(w.startsWith(m)||(e&&(proche(m,w)||(w.length>3&&m.startsWith(w)&&m.length-w.length<2)))));const p=t(n)?3:t(r)?1:0;if(!p)return 0;s+=p}
  return s+(n.join(' ')===ms.join(' ')?9:0)-n.length*.01}
 function trouve(q){const ms=mots(q);if(!ms.length)return[];
- return S.objets.filter(o=>!cache(o)).map(o=>({o,s:note(o.nom,[ou(o),o.mots,o.pret&&o.pret.qui].filter(Boolean).join(' '),ms)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).map(x=>x.o)}
+ return S.objets.filter(o=>!cache(o)).map(o=>({o,s:note(o.nom,[ou(o),o.mots,o.pret&&o.pret.qui].filter(Boolean).join(' '),ms)})).filter(x=>x.s).sort((a,b)=>b.s-a.s||a.o.nom.localeCompare(b.o.nom,'fr')).map(x=>x.o)}
 function surligne(n,q){const m=mots(q)[0];if(!m)return esc(n);return n.split(/(\s+|')/).map(w=>plat(w).startsWith(m)?`<mark>${esc(w.slice(0,m.length))}</mark>${esc(w.slice(m.length))}`:esc(w)).join('')}
 const ligneSecret=()=>S.objets.some(cache)?`<button class="rang" data-devoile>${vigSecret()}<span style="flex:1"><b>Voir aussi les objets discrets</b><small>Avec ton code</small></span></button>`:'';
 function chercher(){const q=$('q').value.trim();if(!q){$('res').innerHTML=(S.objets.filter(o=>!cache(o)).sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).map(o=>rang(o,'')).join('')||scenette(LOUPE)+'<p class="vide" style="font-size:17px">Écris ce que tu as perdu : même si tu ne l\'as jamais noté, on le cherche ensemble.</p>')+ligneSecret();return}
@@ -632,14 +633,16 @@ function ecouter(){stopVoix();$('q').value='';chercher();if(!pile.includes('pChe
 /* ---- choisir l'objet ---- */
 let ici=null;
 function choisir(piece,q){ici=piece||null;$('quoi').value=q||'';page('pQuoi');liste();$('liste').scrollTop=0}
-const dejaLa=n=>S.objets.find(o=>plat(o.nom)===plat(n)&&!cache(o));
-const tuile=m=>`<button class="tuile" data-modele="${esc(m[0])}"><svg viewBox="0 8 80 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ill(m[1])}</svg>${dejaLa(m[0])?'<i>déjà rangé</i>':''}<span>${esc(m[0])}</span></button>`;
+const memes=n=>S.objets.filter(o=>plat(o.nom)===plat(n)&&!cache(o)),dejaLa=n=>memes(n)[0];
+const tuile=m=>`<button class="tuile" data-modele="${esc(m[0])}"><svg viewBox="0 8 80 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ill(m[1])}</svg>${(n=>n>1?`<i>${n} endroits</i>`:n?'<i>déjà rangé</i>':'')(memes(m[0]).length)}<span>${esc(m[0])}</span></button>`;
 const cats=()=>(S.perso.length?[['Tes ajouts',S.perso]]:[]).concat(LISTE);
 function liste(){const q=$('quoi').value.trim(),C=cats();$('cats').style.display=q?'none':'';
  if(!q){$('cats').innerHTML=C.map((c,i)=>`<button class="lien" data-cat="${i}"><span class="bulle"><svg viewBox="0 0 80 80" aria-hidden="true">${ill(c[1][0][1])}</svg></span>${c[0]}</button>`).join('');
   $('liste').innerHTML=`<button class="rang" data-manuel=""><span class="vig" style="display:grid;place-items:center;background:var(--lampe);color:#12323c"><svg viewBox="0 0 24 24" style="width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg></span><span style="flex:1"><b>Un autre objet</b><small>Tu écris son nom</small></span></button>`+C.map((c,i)=>`<h2 class="lab" id="cat${i}">${c[0]}</h2><div class="tuiles">${c[1].map(tuile).join('')}</div>`).join('');return}
  const ms=mots(q),r=C.flatMap(c=>c[1]).map(m=>({m,s:note(m[0],m[3]||'',ms)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).map(x=>x.m),exact=r.some(m=>plat(m[0])===plat(q));
  $('liste').innerHTML=(r.length?`<div class="tuiles">${r.map(tuile).join('')}</div>`:'')+(exact?'':`<button class="plein j" style="width:100%;margin-top:${r.length?14:0}px" data-manuel="${esc(q)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 12px">Ajouter « ${esc(q)} »</span></button>`)}
+/* Entrée : le modèle proposé s'il commence vraiment comme le mot écrit (« ciseaux » ne devient pas « Cadeaux cachés »), sinon le nom écrit */
+function entreeQuoi(){const w=mots($('quoi').value),t=[...$('liste').querySelectorAll('[data-modele]')].find(b=>{const m=cats().flatMap(c=>c[1]).find(x=>x[0]===b.dataset.modele),l=plat(m[0]+' '+(m[3]||'')).split(' ');return w.length&&w.every(q=>l.some(x=>x.startsWith(q)||q===x+'s'||q===x+'x'))});(t||$('liste').querySelector('[data-manuel]')||$('liste').querySelector('[data-modele]')).click()}
 /* ---- l'enquête : un objet introuvable, les pièces les plus probables s'allument, un endroit à la fois ----
    Chaque thème liste ses endroits, du plus au moins courant. Les rangements de la personne passent devant. */
 const COUSSINS='Sous les coussins du canapé',POCHES='Poches des manteaux',SAC='Dans un sac',ARMOIRE='Haut de l\'armoire',BAZAR='Tiroir à bazar';
@@ -999,7 +1002,7 @@ $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.t
  if(d.touche)return touche(d.touche);
   if('changecode'in d)return code('Code actuel',()=>code('Nouveau code',c=>{S.code=c;garder();mot('Code changé')},true));
  if(d.cat){const h=$('cat'+d.cat);$('liste').scrollTo({top:h.offsetTop-$('liste').offsetTop,behavior:'smooth'});return}
- if(d.modele){const m=cats().flatMap(c=>c[1]).find(x=>x[0]===d.modele),o=dejaLa(d.modele);if(o)return ouvrirObjet(o.id);return ranger({nom:m[0],illu:m[1],piece:ici||cle(m[2],estAilleurs(m[2])?'':logis()),mots:m[3]||'',secret:!!m[4]&&!!S.code,perso:S.perso.includes(m)})}
+ if(d.modele){const m=cats().flatMap(c=>c[1]).find(x=>x[0]===d.modele),l=memes(d.modele),o=l.find(x=>x.piece===ici)||(!ici&&l[0]);if(o)return ouvrirObjet(o.id);return ranger({nom:m[0],illu:m[1],piece:ici||cle(m[2],estAilleurs(m[2])?'':logis()),mots:m[3]||'',secret:!!m[4]&&!!S.code,perso:S.perso.includes(m)})}
  if('manuel'in d)return ranger({nom:d.manuel?d.manuel[0].toUpperCase()+d.manuel.slice(1):'',piece:ici,perso:true});
  if(d.illu){B.illu=d.illu;const x=$('dessins').firstChild.scrollLeft;dessins();$('dessins').firstChild.scrollLeft=x;return}
  if('logis'in d){B.logis=d.logis;if(B.piece&&!estAilleurs(B.piece)){const k=cle(racine(B.piece),d.logis);B.piece=S.pieces.includes(k)?k:null}mini();return pret()}
@@ -1023,9 +1026,10 @@ $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.t
  if(d.ici)return choisir(d.ici);
  if('nouveau'in d)return choisir(null,d.nouveau);
  if(d.puce){$('fPrecis').value=d.puce;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('ok',x===b));return}
- const o=S.objets.find(x=>x.id===(d.modif||d.oter||d.prend||d.remis||d.preter||d.verif));
+ const o=S.objets.find(x=>x.id===(d.modif||d.aussi||d.oter||d.prend||d.remis||d.preter||d.verif));
  if(d.preter)return feuillePret(o);
  if(d.verif){o.verif=Date.now();garder();dessiner();if(pile.length)voir();return mot('Parfait, on en reparle dans 3 mois')}
+ if(d.aussi)return ranger({nom:o.nom,illu:o.illu,mots:o.mots,secret:o.secret,important:o.important,perso:!LISTE.some(c=>c[1].some(m=>m[0]===o.nom))});
  if(d.modif)return ranger(Object.assign({},o,{perso:!LISTE.some(c=>c[1].some(m=>m[0]===o.nom))}));
  if(d.prend){o.sorti=Date.now();delete o.carton;garder();rentrer();dessiner();return mot('Pense à le remettre')}
  if(d.remis){delete o.sorti;delete o.pret;o.date=Date.now();garder();dessiner();if(pile.length)voir();else if(focus){feuilleObjet(o);poser(o.piece,[o])}return mot('Remis à sa place')}
@@ -1037,7 +1041,7 @@ const cur=()=>{const m=document.querySelector('#feuille [data-modif]');return m&
 $('tel').addEventListener('change',e=>{if(e.target.type==='file'){if(e.target.id==='f4')reprendre(e.target.files[0]);else lirePhoto(e.target.files[0],e.target.id==='f3')}});
 $('tel').addEventListener('click',()=>setTimeout(veille));
 $('tel').addEventListener('keydown',e=>{if(e.key==='Escape'){pile.length?reculer():(focus||E||T)&&rentrer()}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('piece')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Enter'&&e.target.id==='q'){const r=$('res').querySelector('.rang,[data-enquete]');if(r)r.click()}if(e.key==='Enter'&&e.target.id==='fLieu')poserLieu();if(e.key==='Enter'&&e.target.id==='fMail')envoyerMail();if(e.key==='Enter'&&e.target.id==='fCode')validerCode()});
-$('quoi').addEventListener('input',liste);$('quoi').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('quoi').value.trim())$('liste').querySelector('[data-modele],[data-manuel]').click()});$('q').addEventListener('input',()=>{chercher()});$('fNom').addEventListener('input',pret);
+$('quoi').addEventListener('input',liste);$('quoi').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('quoi').value.trim())entreeQuoi()});$('q').addEventListener('input',()=>{chercher()});$('fNom').addEventListener('input',pret);
 $('chez').addEventListener('input',e=>{if(e.target.id!=='fMaison')return;logement().nom=e.target.value.trim().slice(0,28);$('nomMaison').textContent=nomM(logis());garder();if(plusieurs())boutonsCote()});
 /* couleur libre : la façade et le toit changent sous les yeux, la fiche d'une pièce se redessine à la fin */
 $('chez').addEventListener('input',e=>{const a=e.target.dataset.libre;if(!a)return;logement()[a]=e.target.value;garder();ciel();e.target.parentNode.classList.add('ok');e.target.parentNode.style.setProperty('--l',e.target.value);e.target.closest('.teintes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',false))});
