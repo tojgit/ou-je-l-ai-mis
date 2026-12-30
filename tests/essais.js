@@ -153,6 +153,28 @@ const ESSAIS = {
     await p.evaluate(() => { const s = JSON.parse(localStorage['ouJeLaiMis.v1']); s.facade = 'url(x)'; s.salles.push({ id: 'zz', nom: 'A', g: 'constructor' }, null); s.salles[0].c = '"><img>'; s.salles[0].e = 'toString'; s.retouches.push({ id: 'nimporte', nom: 'x' }, 4); localStorage['ouJeLaiMis.v1'] = JSON.stringify(s); });
     await p.reload(); await p.waitForSelector('#scene .piece'); await p.click('#bChez'); await p.click('[data-piece=salon]'); await p.click('#bLieu'); e = await o.lu(); assert.equal(e.salles.length, 7); assert.equal(e.salles[0].c, null); assert.equal(e.salles[0].e, 1); assert.equal(e.facade, null); assert.equal(e.retouches.some(q => q.id === 'nimporte'), false); assert.equal(e.objets[0].piece, k);
   },
+  async reagencer(p, o, c) {
+    // appui long puis glisser : change de place, d'étage, ouvre un étage vide, s'annule
+    const cadre = k => p.locator(`#scene [data-p="${k}"] .cadre`).first().boundingBox(), milieu = b => [b.x + b.width / 2, b.y + b.height / 2], base = { bureau: 2, cuisine: 1 }, etage = async k => (await o.lu()).retouches.find(q => q.id === k)?.e ?? base[k], rang = () => p.evaluate(() => { const b = q => q.querySelector('.cadre').getBBox(), l = [...document.querySelectorAll('#scene .piece')], y = b(l.find(q => q.dataset.p === 'salon')).y; return l.filter(q => b(q).y === y && !/parents|voiture|box/.test(q.dataset.p)).sort((a, c) => b(a).x - b(c).x).map(q => q.dataset.p); });
+    const tenir = async k => { await p.mouse.move(...milieu(await cadre(k))); await p.mouse.down(); await p.waitForTimeout(520); await p.waitForSelector('.portee', { state: 'attached' }); }, pause = () => p.waitForTimeout(80);
+    await o.ranger('Tente', async () => { await p.click('#mini [data-p=salon]'); }); await o.maison(); await p.waitForTimeout(100); const avant = await rang();
+    // d'un bout à l'autre du même étage
+    await tenir('salon'); const f = await cadre(avant.at(-1)); await p.mouse.move(f.x + f.width - 3, f.y + 30, { steps: 5 }); await pause(); assert.equal(await p.locator('#repere:not([hidden])').count(), 1); await o.voir('meme'); await p.mouse.up(); await pause();
+    assert.deepEqual(await rang(), [...avant.filter(k => k !== 'salon'), 'salon']); assert.equal((await o.lu()).objets[0].piece, 'salon'); assert.equal(await p.locator('#feuille.vue').count(), 0); assert.equal(await p.locator('#zones,.portee').count(), 0); await o.message('Salon : rez-de-chaussée');
+    await p.click('#mot button'); assert.deepEqual(await rang(), avant);
+    // vers un étage qui n'existait pas
+    await tenir('bureau'); const z = await p.locator('[data-z="5"] rect').boundingBox(); await p.mouse.move(...milieu(z), { steps: 5 }); await pause(); assert.equal(await p.locator('[data-z="5"].vise').count(), 1); await o.voir('etage'); await p.mouse.up(); await pause(); assert.equal(await etage('bureau'), 5); assert.equal((await o.lu()).retouches.find(q => q.id === 'bureau').e, 5); await o.voir('apres');
+    // retour à l'étage d'origine : plus d'étage noté à part
+    await tenir('bureau'); await p.mouse.move(...milieu(await cadre('chambre')), { steps: 5 }); await pause(); await p.mouse.up(); await pause(); assert.equal(await etage('bureau'), 2); assert.equal((await o.lu()).retouches.find(q => q.id === 'bureau').e, null);
+    // lâchée dehors ou Échap : rien ne change
+    const j = JSON.stringify((await o.lu()).retouches); await tenir('cuisine'); await p.mouse.move(5, 5, { steps: 4 }); await pause(); await p.mouse.up(); await pause(); await tenir('cuisine'); await p.mouse.move(...milieu(await cadre('chambre')), { steps: 4 }); await p.keyboard.press('Escape'); await p.mouse.up(); await pause(); assert.equal(JSON.stringify((await o.lu()).retouches), j); assert.equal(await etage('cuisine'), 1);
+    // le grenier reste sous le toit, un simple appui ouvre toujours la pièce, le bouton explique le geste
+    await p.mouse.move(...milieu(await cadre('grenier'))); await p.mouse.down(); await o.message('reste sous le toit'); await p.mouse.up(); await p.waitForTimeout(120);
+    await p.click('#scene [data-p=salon]'); await p.waitForSelector('#feuille.vue'); await o.maison(); await p.click('#bChez'); await p.click('[data-reagencer]'); await o.message('Reste appuyé'); assert.equal(await p.locator('.page.vue').count(), 0);
+    // au doigt
+    const t = await c.newCDPSession(p), doigt = (type, x, y) => t.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }), a = milieu(await cadre('cuisine')); await doigt('touchStart', ...a); await p.waitForTimeout(560); const v = milieu(await cadre('cave')); await doigt('touchMove', (a[0] + v[0]) / 2, (a[1] + v[1]) / 2); await doigt('touchMove', ...v); await pause(); await doigt('touchEnd'); await pause(); assert.equal(await etage('cuisine'), 0);
+    await p.reload(); await p.waitForSelector('#scene .piece'); assert.equal(await etage('cuisine'), 0);
+  },
   async piecesCompte(p, o, c) {
     // les pièces créées et retouchées suivent le compte ; un appareil resté en 1.4 ne les perd pas
     const mail = `pieces-${p.viewportSize().width}@exemple.fr`, serveur = () => SB.compte(mail), calme = () => p.waitForTimeout(1700), revenir = p => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

@@ -41,6 +41,8 @@ h1,h2{font-family:Gabarito,Figtree,sans-serif;font-weight:800;margin:0;line-heig
 @keyframes clic{0%,30%{opacity:0}12%{opacity:.5}42%{opacity:.6}50%{opacity:.15}100%{opacity:.42}}
 .piece:focus-visible .cadre,.piece.sel .cadre{stroke:var(--lampe);stroke-width:3.5}
 .cadre{fill:none;stroke:transparent}
+#scene{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.range,.range .piece{cursor:grabbing}.partie{opacity:.28}.portee{pointer-events:none;filter:drop-shadow(0 7px 7px #0a1a26a0)}.portee .cadre{stroke:var(--lampe);stroke-width:4}
+#zones rect{fill:#ffffff1f;stroke:#ffffffa0;stroke-width:1.5;stroke-dasharray:6 5}#zones text{font:600 13px Figtree,sans-serif;fill:#fff}#zones .vise rect{fill:var(--lampe);stroke:var(--lampe)}#zones .vise text{fill:#12323c}#repere{fill:var(--lampe);stroke:#12323c;stroke-width:1.5}#repere[hidden]{display:none}
 .nom{font:600 12.5px Figtree,sans-serif;fill:#fff}.num{font:700 11.5px Figtree,sans-serif;fill:#12323c}
 .zoom .plaque{opacity:0}.plaque{transition:opacity .3s}
 .pose{animation:pose .55s cubic-bezier(.3,1.5,.5,1) both}
@@ -443,18 +445,18 @@ const quand=t=>{const n=Math.round((new Date().setHours(12,0,0,0)-new Date(t).se
 
 /* ---- la maison ---- */
 const A=640,X=16,L=328,H=84,D=20,G=6;
-function plan(m=logis()){
- const r={},l0=piecesDe(m),toit=cle('grenier',m),gr=l0.includes(toit);let y=gr?16:30,sol=null;
+function plan(m=logis(),vides){
+ const r={},z=[],l0=piecesDe(m),toit=cle('grenier',m),gr=l0.includes(toit);let y=gr?16:30,sol=null;
  if(gr){r[toit]={x:X,y,w:L,h:96,toit:1};y+=96+D}
- /* quatre pièces par rangée au plus : un étage plus rempli prend plusieurs rangées */
- for(const e of[5,4,2,1,0]){if(!e)sol=y;const ks=l0.filter(k=>PIECES[k].e===e),nr=Math.ceil(ks.length/4);
-  for(let q=0,i=0;q<nr;q++){const li=ks.slice(i,i+=Math.ceil((ks.length-i)/(nr-q))),w=(L-G*(li.length-1))/li.length;li.forEach((k,j)=>r[k]={x:X+j*(w+G),y,w,h:H});y+=H+D}}
+ /* quatre pièces par rangée au plus : un étage plus rempli prend plusieurs rangées. vides : pendant qu'on déplace une pièce, les étages sans pièce se montrent aussi */
+ for(const e of[5,4,2,1,0]){if(!e)sol=y;const ks=l0.filter(k=>PIECES[k].e===e),nr=Math.ceil(ks.length/4);if(vides&&!nr){z.push({e,y,h:34,ks:[]});y+=34+D}
+  for(let q=0,i=0;q<nr;q++){const li=ks.slice(i,i+=Math.ceil((ks.length-i)/(nr-q))),w=(L-G*(li.length-1))/li.length;li.forEach((k,j)=>r[k]={x:X+j*(w+G),y,w,h:H});z.push({e,y,h:H,ks:li});y+=H+D}}
  /* ailleurs : deux lieux par rangée, les suivantes montent sur la colline */
  const b=sol-D-H,l=ailleursK(),places=[l.includes('parents')?'parents':null,l.includes('box')?'box':null];
  for(const k of l)if(!['parents','box','voiture'].includes(k)){const i=places.indexOf(null);i<0?places.push(k):places[i]=k}
  const co=places.length<7?2:places.length<13?3:4;places.forEach((k,i)=>{const c=i%co;if(k)r[k]={x:A+16+c*186-(c&&genre(k)==='box'?8:0),y:b-Math.floor(i/co)*172,w:c?148:150,h:H}});
  if(l.includes('voiture'))r.voiture={x:A+94,y:sol+10,w:170,h:H};
- return{r,sol,bas:y,gr,co,rangs:Math.max(1,Math.ceil(places.length/co))}}
+ return{r,z,sol,bas:y,gr,co,rangs:Math.max(1,Math.ceil(places.length/co))}}
 /* ---- habillages ---- */
 const ENCRE='#10262d';
 /* reprend chaque forme d'un dessin en une seule couleur, épaissie de e : sert aux ombres et aux contours */
@@ -551,7 +553,7 @@ function tourner(c,m=logis()){if(c===cote&&(c||m===logis()))return;const v=vues(
 function glisser(sens){const v=vues(),i=v.findIndex(x=>x[0]===cote&&(x[0]||x[1]===logis())),n=v[i+sens];if(n)tourner(...n)}
 /* passe à un autre logement : sa façade, ses pièces */
 function changer(m){S.vue=m;garder(false);ciel();batir();lumiere(null)}
-function batir(){P=plan();P.chat=niche();svg.innerHTML=maison(P)}
+function batir(vides){P=plan(logis(),vides);P.chat=niche();svg.innerHTML=maison(P)}
 const montrerLogis=k=>{if(!estAilleurs(k)&&chezQui(k)!==logis())changer(chezQui(k))};
 function dessiner(){boutonsCote();batir();bandeau();lumiere(focus);aller(true);if(E)question();else if(T)maisonTrois()}
 /* ---- feuille du bas ---- */
@@ -844,7 +846,7 @@ function chez(){const M=logement(),id=logis(),l=chiffres(),miens=S.objets.filter
  <div class="duo">${carte('pInv','#24646f','#17505e',ill('ticket'),'Inventaire',l.length?`${l.length} objet${s(l.length)}, ${euro(somme(l))}`:'Valeurs et factures, pour l\'assurance')}${carte('pCartons','#b9d9d8','#8fb9b8',ill('boite'),'Je déménage',S.cartons.length?`${S.cartons.length} carton${s(S.cartons.length)} en route`:'Chaque carton, son contenu, sa pièce')}</div>
  ${souvenir()}
  ${plusieurs()?'':maisons}
- <span class="lab">${plusieurs()?'Les pièces de '+esc(nomM(id)):'Tes pièces'}</span><div class="tuiles piecettes">${piecesDe(id).map(tuile).join('')}</div><p class="note" style="margin-top:10px">Touche une pièce pour changer son nom, sa couleur ou sa place.</p>
+ <span class="lab">${plusieurs()?'Les pièces de '+esc(nomM(id)):'Tes pièces'}</span><div class="tuiles piecettes">${piecesDe(id).map(tuile).join('')}</div><p class="note" style="margin-top:10px">Touche une pièce pour changer son nom, sa couleur ou son étage.</p><button class="lien" data-reagencer>Réagencer la maison</button>
  <span class="lab">Ajouter une pièce</span><div class="tuiles piecettes">${plusT('salle','Créer la mienne',piecette('chambre',1,{c:'#7fb0a8',m:'<path d="M0-44v34M-17-27h34" stroke="#fbfaf5" stroke-width="9" stroke-linecap="round"/>'},'')).replace('<i>+</i>','')}${K0.filter(k=>!estAilleurs(k)).map(k=>cle(k,id)).filter(k=>!S.pieces.includes(k)).map(tuile).join('')}</div>
  <span class="lab">Ailleurs</span><div class="tuiles piecettes">${K0.filter(estAilleurs).concat(S.lieux.map(cleLieu)).map(tuile).join('')}${S.lieux.length<30?plusT('lieu','Créer un lieu','<svg viewBox="-58 -72 116 83" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-80-80H80V20H-80z" fill="#7f93b8"/><path d="M-26 0v-30L0-52l26 22V0z" fill="#fbfaf5"/><path d="M-34-26 0-56l34 30" fill="none" stroke="#c65f48" stroke-width="8"/><path d="M-7 0v-18H7V0z" fill="#f4c343"/></svg>'):''}</div>
  <span class="lab">Réglages</span><div class="bloc menu">${ligne('data-page="pCompte"',ill('clef'),moi?'Ton compte':'Me connecter',moi?esc(moi.email||''):lireC()?'Tu es déconnecté':'Tes objets sur tous tes appareils')}${ligne('data-page="pSauve"',COFFRE,'Sauvegarde','Dans un fichier que tu gardes')}${S.code?ligne('data-changecode',ill('secret'),'Code des objets discrets','Le changer'):''}${installee()?'':ligne('data-page="pInst"',ill('telephone'),'Installer l\'appli','Sur ton écran d\'accueil, même sans réseau')}</div>
@@ -936,8 +938,39 @@ setInterval(()=>{if(!document.hidden)ciel()},30000);document.addEventListener('v
 const mode=()=>{S.mode==='auto'?document.documentElement.removeAttribute('data-mode'):document.documentElement.dataset.mode=S.mode;ciel()};
 /* ---- gestes ---- */
 let glisse=null,glissa=false;
-svg.addEventListener('pointerdown',e=>{glisse=e.clientX;glissa=false});
-addEventListener('pointerup',e=>{if(glisse===null)return;const d=e.clientX-glisse;glisse=null;if(Math.abs(d)>45&&!focus){glissa=true;glisser(d<0?1:-1);setTimeout(()=>glissa=false,60)}});addEventListener('pointercancel',()=>glisse=null);
+/* ---- réagencer : rester appuyé sur une pièce, puis la glisser ---- */
+let porte=null,appui=null;
+const anime=(el,de,a)=>{if(de&&a&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(de.x!==a.x||de.y!==a.y||de.w!==a.w))el.animate([{transformOrigin:'0 0',transform:`translate(${de.x-a.x*de.w/a.w}px,${de.y-a.y*de.h/a.h}px) scale(${de.w/a.w},${de.h/a.h})`},{transformOrigin:'0 0',transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.3,1)'})};
+const auSol=e=>new DOMPoint(e.x,e.y).matrixTransform(svg.getScreenCTM().inverse());
+/* redessine la maison, chaque pièce glissant de son ancienne place à la nouvelle */
+function rebatir(vides){const av=P.r;batir(vides);lumiere(null);svg.querySelectorAll('.piece').forEach(g=>anime(g,av[g.dataset.p],P.r[g.dataset.p]));aller()}
+function prendre(k){glisse=null;glissa=true;
+ if(P.r[k].toit)return mot('Le grenier reste sous le toit');
+ try{svg.setPointerCapture(appui.id)}catch{}navigator.vibrate?.(18);
+ porte={k,x:appui.x,y:appui.y,cible:null};rebatir(true);svg.classList.add('range');
+ const g=pieceEl(k),c=g.cloneNode(true);g.classList.add('partie');c.removeAttribute('data-p');c.setAttribute('class',g.getAttribute('class').replace('partie','')+' portee');
+ svg.querySelector('.nid').insertAdjacentHTML('beforeend',`<g id="zones">${P.z.filter(z=>!z.ks.length).map(z=>`<g data-z="${z.e}"><rect x="${X}" y="${z.y}" width="${L}" height="${z.h}" rx="6"/><text x="${X+12}" y="${z.y+22}">${ETAGES[z.e]}</text></g>`).join('')}</g><rect id="repere" width="7" height="${H+10}" rx="3.5" hidden/>`);
+ svg.querySelector('.nid').append(c,$('repere'));porte.el=c;suivre()}
+/* où la pièce se poserait : l'étage le plus proche du doigt, avant la première pièce dont le milieu est à sa droite */
+function viser(p){if(p.x<X-50||p.x>X+L+50||p.y<P.z[0].y-70||p.y>P.bas+50)return null;
+ const k=porte.k,z=P.z.reduce((a,b)=>{const d=z=>Math.max(z.y-p.y,p.y-z.y-z.h,0);return d(b)<d(a)?b:a}),l=P.z.filter(q=>q.e===z.e).flatMap(q=>q.ks),n=l.filter(q=>q!==k),li=z.ks.filter(q=>q!==k),av=li.find(q=>P.r[q].x+P.r[q].w/2>p.x),de=li[li.length-1],i=av?n.indexOf(av):de?n.indexOf(de)+1:Math.min(n.length,l.indexOf(z.ks[0])<0?0:l.indexOf(z.ks[0]));
+ n.splice(i,0,k);return{e:z.e,z,l:n,av,de,meme:n.join()===l.join()}}
+function suivre(){if(!porte)return;const p=auSol(porte),a=P.r[porte.k],c=porte.cible=viser(p),b=$('repere');porte.el.setAttribute('transform',`translate(${p.x} ${p.y}) scale(.8) translate(${-a.x-a.w/2} ${-a.y-a.h*.62})`);
+ svg.querySelectorAll('[data-z]').forEach(g=>g.classList.toggle('vise',!!c&&+g.dataset.z===c.e));
+ const vu=c&&!c.meme&&c.z.ks.length&&(c.av||c.de);b.toggleAttribute('hidden',!vu);if(vu){const q=P.r[c.av||c.de];b.setAttribute('x',c.av?q.x-G/2-3.5:q.x+q.w+G/2-3.5);b.setAttribute('y',c.z.y-5)}}
+function lacher(ok){const{k,cible:c}=porte,av=JSON.stringify(S),p=auSol(porte),a=P.r[k];porte=null;svg.classList.remove('range');setTimeout(()=>glissa=false,60);
+ P.r[k]={...a,x:p.x-a.w*.4,y:p.y-a.h*.5,w:a.w*.8,h:a.h*.8};const pose=ok&&c&&!c.meme;
+ if(pose){const e0=PIECES[k].e;c.l.forEach((q,r)=>regler(q,q===k&&e0!==c.e?{r,e:salleDe(k)||c.e!==SOCLES[racine(k)].e?c.e:null}:{r}));garder()}
+ rebatir();if(pose)mot(`${PIECES[k].n} : ${ETAGES[c.e].toLowerCase()}`,'Annuler',()=>{S=JSON.parse(av);garder();dessiner()})}
+svg.addEventListener('pointerdown',e=>{glisse=e.clientX;glissa=false;clearTimeout(appui?.t);if(porte||!e.isPrimary)return;const k=e.target.closest('.piece')?.dataset.p;appui=null;
+ if(k&&!e.button&&!focus&&!E&&!T&&!cote&&!estAilleurs(k))appui={id:e.pointerId,x:e.clientX,y:e.clientY,t:setTimeout(()=>prendre(k),420)}});
+addEventListener('pointermove',e=>{if(porte&&e.pointerId===appui.id){porte.x=e.clientX;porte.y=e.clientY;suivre()}else if(appui&&e.pointerId===appui.id&&Math.hypot(e.clientX-appui.x,e.clientY-appui.y)>10)clearTimeout(appui.t)});
+/* la maison grandit pendant qu'on tient la pièce : elle reste sous le doigt */
+new MutationObserver(suivre).observe(svg,{attributeFilter:['viewBox']});
+svg.addEventListener('contextmenu',e=>{if(appui)e.preventDefault()});
+addEventListener('pointercancel',e=>{clearTimeout(appui?.t);if(porte&&e.pointerId===appui.id)lacher(false)});
+addEventListener('keydown',e=>{if(porte&&e.key==='Escape')lacher(false)});
+addEventListener('pointerup',e=>{clearTimeout(appui?.t);if(porte){if(e.pointerId===appui.id)lacher(true);return}if(glisse===null)return;const d=e.clientX-glisse;glisse=null;if(Math.abs(d)>45&&!focus){glissa=true;glisser(d<0?1:-1);setTimeout(()=>glissa=false,60)}});addEventListener('pointercancel',()=>glisse=null);
 $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.target,b=t.closest('button,.piece,#cp');
  if(!b){if(t.closest('#scene')&&focus)rentrer();return}
  const d=b.dataset;
@@ -952,6 +985,7 @@ $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.t
  if(d.teinte)return choisirL({facade:d.teinte});if(d.teintetoit)return choisirL({toit:d.teintetoit});if(d.type)return choisirL({type:d.type});if(d.mur)return choisirL({c:d.mur});if(d.etage)return choisirL({e:+d.etage});if(d.decale)return decaler(+d.decale);
  if(d.genre)return choisirL({g:d.genre,...(L0.k?{}:{e:GENRES[d.genre].e})});
  if(d.toit){logement().toit=d.toit;garder();ciel();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if('reagencer'in d){fermerPages();if(focus)rentrer();tourner(0);return mot('Reste appuyé sur une pièce, puis glisse-la',null,null,5000)}
  if(d.creer)return creer(d.creer);if(b.id==='bLieu')return poserLieu();if('quitter'in d)return quitterMaison();if('otelieu'in d)return oterLieu();
  if('logement'in d){amenage=false;if(d.logement!==logis()){cote=0;changer(d.logement);dessiner()}chez();return $('chez').scrollTo({top:0,behavior:'smooth'})}
  if(d.facade){logement().facade=d.facade;garder();ciel();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}if('premier'in d)return choisir();
@@ -1047,7 +1081,7 @@ function poserNuage(M,c){const ici=new Map(S.objets.map(o=>[o.id,o])),connues=ne
  for(const o of n.objets)for(const k of CH){const h=voulu.get(o.id)[k]||null,a=ici.get(o.id);if(a&&(avant.get(o.id)[k]||null)===h&&a[k])o[k]=a[k];else if(h&&connues.has(h))o[k]=connues.get(h);else if(/^[0-9a-f]{40}$/.test(h))attente[o.id+'.'+k]=h}
  S=n;c.attente=attente;return true}
 /* on ne change pas les objets sous les doigts : rien n'est posé pendant une saisie, une fiche ouverte ou un « Annuler » */
-const calme=()=>!focus&&!(amenage&&pile.includes('pChez'))&&!E&&!T&&!($('mot').classList.contains('vue')&&$('mot').querySelector('button'))&&!pile.some(p=>['pQuoi','pRange','pCartons','pCode','pLieu'].includes(p));
+const calme=()=>!porte&&!focus&&!(amenage&&pile.includes('pChez'))&&!E&&!T&&!($('mot').classList.contains('vue')&&$('mot').querySelector('button'))&&!pile.some(p=>['pQuoi','pRange','pCartons','pCode','pLieu'].includes(p));
 const redessiner=()=>{dessiner();const h=pile[pile.length-1];if(h==='pCherche')chercher();else if(h!=='pCompte'&&RENDU[h])RENDU[h]()};
 async function client(){if(sb)return sb;
  /* le navigateur garde en mémoire un chargement raté : on change d'adresse pour réessayer */
