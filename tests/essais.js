@@ -101,6 +101,48 @@ const ESSAIS = {
     await p.click('[data-piece=enfant]'); assert.equal(await p.locator('.devant [data-f=enfant]').count(), 1); await p.click('[data-piece=enfant]'); assert.equal(await p.locator('.devant [data-f=enfant]').count(), 0);
     const k = (await o.lu()).objets[0].piece; await p.click(`[data-piece=${k}]`); await o.message('y est rangé'); await p.click('#mot button'); await p.waitForSelector('#feuille.vue .rang'); assert.equal(await p.locator('.page.vue').count(), 0); assert.ok((await o.lu()).pieces.includes(k));
   },
+  async maisons(p, o, c) {
+    // un déménagement : deux maisons à la fois, chacune ses pièces, et des lieux ailleurs créés à la main
+    const fermer = async () => { while (await p.locator('.page.vue').count()) await p.click('.page.vue .ferme'); }, chez = async () => { if (!await p.isVisible('#chez')) await p.click('#bChez'); };
+    await o.ranger('Tente'); await o.maison(); const k = (await o.lu()).objets[0].piece;
+    await chez(); await p.click('[data-creer=maison]'); await p.click('#bLieu'); await o.message('Donne-lui un nom'); await p.fill('#fLieu', 'L\'<b>appart</b>'); await p.click('[data-teinte=lavande]'); assert.equal(await p.inputValue('#fLieu'), 'L\'<b>appart</b>'); await o.voir('creer'); await p.click('#bLieu'); await o.message('est ajouté');
+    let e = await o.lu(); const m = e.maisons[0].id; assert.equal(e.maisons[0].facade, 'lavande'); assert.equal(e.vue, m); assert.ok(e.pieces.includes('salon@' + m)); assert.equal(await p.textContent('#nomMaison'), 'L\'<b>appart</b>'); assert.equal(await p.locator('.devant .fen.on').count(), 0); await o.voir('chez');
+    // retirer une pièce ici ne touche pas l'autre maison
+    await p.click(`[data-piece="grenier@${m}"]`); e = await o.lu(); assert.ok(e.pieces.includes('grenier') && !e.pieces.includes('grenier@' + m));
+    // un ami
+    await p.click('[data-creer=lieu]'); await p.fill('#fLieu', 'Chez Léa'); await p.click('[data-type=vacances]'); await o.voir('lieu'); await p.click('#bLieu'); await fermer(); const l = (await o.lu()).lieux[0].id;
+    await p.click('[data-cote="1"]'); await o.voir('ailleurs'); await p.click(`#scene [data-p="parents@${l}"]`); await p.click('[data-ici]'); await p.click('[data-modele="Valises"]'); await p.click('#bOk'); await p.waitForSelector('[data-prend]'); assert.match(await p.textContent('#feuille'), /Chez Léa/); await o.maison();
+    // changer son dessin ne perd pas ce qui y est
+    await chez(); await p.click(`[data-editer="parents@${l}"]`); await p.click('[data-type=autre]'); await p.click('#bLieu'); assert.equal((await o.lu()).objets[1].piece, 'box@' + l);
+    await p.click(`[data-editer="box@${l}"]`); await p.click('[data-otelieu]'); await o.message('y est rangé'); await fermer();
+    // ranger dans l'une, puis l'autre
+    await p.click('[data-cote="0"][data-chez=""]'); assert.equal((await o.lu()).vue, ''); await o.ranger('Perceuse', async () => { await p.click(`[data-logis="${m}"]`); await p.click(`#mini [data-p="cuisine@${m}"]`); await o.voir('ranger'); }); await p.waitForSelector('[data-prend]');
+    e = await o.lu(); assert.equal(e.objets[2].piece, 'cuisine@' + m); assert.equal(e.vue, m); assert.match(await p.textContent('#feuille'), /Cuisine, L'<b>appart<\/b>/); await o.maison(); await o.voir('scene');
+    // un carton part vers la nouvelle maison
+    await chez(); await p.click('[data-page=pCartons]'); await p.click('[data-carton=""]'); await p.click(`[data-arrivee="salon@${m}"]`); await p.click(`[data-dedans="${e.objets[0].id}"]`); await o.voir('carton'); await p.click('#bCarton'); await p.click('[data-deballe]'); await o.message('déballé'); assert.equal((await o.lu()).objets[0].piece, 'salon@' + m);
+    // tout revient au rechargement
+    await p.reload(); await p.waitForSelector('#scene .piece'); assert.equal((await o.lu()).objets.length, 3);
+    // la nouvelle maison n'est pas vide : elle reste. L'ancienne l'est : elle part, et l'autre prend sa place.
+    await chez(); await p.click('.devant [data-amenage]'); await p.click('[data-quitter]'); await o.message('encore dans'); await p.click('.amenage .plein');
+    await p.click('[data-logement=""]'); await p.click('.devant [data-amenage]'); await p.click('[data-quitter]'); await o.message('est supprimée'); await p.click('#mot button'); assert.equal((await o.lu()).maisons.length, 1);
+    if (!await p.isVisible('[data-quitter]')) await p.click('.devant [data-amenage]'); await p.click('[data-quitter]'); await o.message('est supprimée');
+    e = await o.lu(); assert.equal(e.maisons.length, 0); assert.equal(e.nom, 'L\'<b>appart</b>'); assert.equal(e.facade, 'lavande'); assert.deepEqual(e.objets.map(x => x.piece), ['salon', 'box@' + l, 'cuisine']); assert.ok(!e.pieces.includes('grenier'));
+    assert.ok(k);
+  },
+  async maisonsCompte(p, o, c) {
+    // les maisons et les lieux suivent le compte, et un appareil resté en 1.4 ne perd rien
+    const mail = `maisons-${p.viewportSize().width}@exemple.fr`, serveur = () => SB.compte(mail), calme = () => p.waitForTimeout(1700), revenir = p => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const connecter = async (p, o) => { if (!await p.isVisible('#chez')) await p.click('#bChez'); await p.click('#chez [data-page=pCompte]'); await p.fill('#fMail', mail); await p.click('#bMail'); await p.fill('#fCode', '123456'); await p.click('#bValide'); await o.message('Te voilà connecté'); };
+    await p.click('#bChez'); await p.click('[data-creer=maison]'); await p.fill('#fLieu', 'Appart'); await p.click('#bLieu'); await p.click('[data-creer=lieu]'); await p.fill('#fLieu', 'Travail'); await p.click('[data-type=travail]'); await p.click('#bLieu'); await p.click('#pChez > .ferme'); await o.ranger('Tente');  await o.maison();
+    const e = await o.lu(), m = e.maisons[0].id; assert.equal(e.objets[0].piece.split('@')[1], m); await connecter(p, o); await calme();
+    const d = serveur().donnees; assert.equal(d.objets[0].chez, m); assert.ok(!d.objets[0].piece.includes('@')); assert.equal(d.lieux[0].nom, 'Travail');
+    await essai.autre(c, async (p2, o2) => {
+      await connecter(p2, o2); await calme(); let x = await o2.lu(); assert.equal(x.maisons[0].nom, 'Appart'); assert.equal(x.objets[0].piece, e.objets[0].piece); assert.equal(x.lieux.length, 1); assert.ok(x.pieces.includes('salon@' + m));
+      delete serveur().donnees.maisons; delete serveur().donnees.lieux; serveur().version++; await revenir(p); await calme(); await revenir(p2); await calme();
+      for (const y of [o, o2]) { x = await y.lu(); assert.equal(x.maisons.length, 1); assert.equal(x.lieux.length, 1); assert.equal(x.objets[0].piece, e.objets[0].piece); } assert.equal(serveur().donnees.maisons.length, 1);
+      const v = serveur().version; await revenir(p); await revenir(p2); await calme(); assert.equal(serveur().version, v, 'rien à dire : rien écrit');
+    });
+  },
   async retour(p, o) {
     await p.click('#bChez'); await p.click('[data-page=pInst]'); await p.waitForTimeout(60); await p.goBack(); await p.waitForTimeout(150); assert.equal(await p.locator('#pChez.vue').count(), 1);
     await p.goBack(); await p.waitForTimeout(150); assert.equal(await p.locator('.page.vue').count(), 0); assert.equal(await p.evaluate(() => !!history.state?.dedans), false);

@@ -237,6 +237,11 @@ details{margin-top:22px;background:var(--carte);border-radius:20px;padding:0 16p
 header{padding-top:calc(16px + env(safe-area-inset-top))}.tete{padding-top:calc(14px + env(safe-area-inset-top))}#retour{top:calc(16px + env(safe-area-inset-top))}
 #dock{padding-bottom:calc(16px + env(safe-area-inset-bottom))}.pied{padding-bottom:calc(18px + env(safe-area-inset-bottom))}#mot{top:calc(18px + env(safe-area-inset-top))}#mot:not(.vue):not(.bas){transform:translate(-50%,-160px)}
 #boot{position:absolute;inset:0}
+.seg#cotes{max-width:calc(100vw - 48px);overflow-x:auto;scrollbar-width:none}.seg#cotes::-webkit-scrollbar{display:none}.seg#cotes button{flex:1 0 auto;padding:0 16px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tuile[aria-current=true]{outline:3px solid var(--lampe);outline-offset:1px}
+.seg#cotes.large{max-width:none}@media(min-height:740px){.seg#cotes.large{flex:0 1 auto;max-width:100%}}
+.lab.petit{font-size:14px;margin:12px 0 6px}#logements:empty{display:none}
+@media(prefers-reduced-motion:no-preference){#scene.vientD{animation:vientD .45s cubic-bezier(.2,.8,.3,1)}#scene.vientG{animation:vientG .45s cubic-bezier(.2,.8,.3,1)}}@keyframes vientD{from{transform:translateX(70%);opacity:.2}}@keyframes vientG{from{transform:translateX(-70%);opacity:.2}}
 </style>
 </head>
 <body>
@@ -245,7 +250,7 @@ header{padding-top:calc(16px + env(safe-area-inset-top))}.tete{padding-top:calc(
 <header>
 <svg class="logo" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#17505e"/><path d="M22 0v14" stroke="#fff" stroke-width="2"/><path d="M15 21 8 38h28l-7-17z" fill="#fbe8b0"/><path d="M13 22c0-5 4-9 9-9s9 4 9 9z" fill="#f4c343"/><rect x="17" y="30" width="10" height="8" rx="1.5" fill="#c9604c"/></svg>
 <h1><span>Où je</span> <span>l'ai mis ?</span></h1>
-<div class="seg" id="cotes"><button data-cote="0">Chez toi</button><button data-cote="1">Ailleurs</button></div>
+<div class="seg" id="cotes"></div>
 <button class="rond" id="bChez" aria-label="Chez toi, réglages"><svg viewBox="0 0 32 32"><path d="M22 5h4v8h-4z" fill="var(--toit2)"/><path d="M6 14h20v14H6z" fill="var(--facade)"/><path d="M2 16 16 4l14 12-2.500 2.500L16 8.500 4.500 18.500z" fill="#c65f48"/><path d="M9 18h5v5H9z" fill="#ffd97a"/><path d="M18 18h5v10h-5z" fill="#f3e2cb"/></svg></button>
 </header>
 <div id="dock"><div id="sortis"></div><div class="gestes">
@@ -259,7 +264,7 @@ header{padding-top:calc(16px + env(safe-area-inset-top))}.tete{padding-top:calc(
 <section class="page" id="pRange"><div class="tete"><button class="rond ferme" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="tRange">Je range</h2></div>
 <div class="corps"><label class="lab" for="fNom">C'est quoi ?</label><div class="nomme"><span class="vig" id="vig"></span><input class="champ" id="fNom" autocomplete="off" maxlength="60"></div><div id="dessins"></div>
 <div id="zPhoto" style="margin-top:14px"></div>
-<span class="lab">Dans quelle pièce ?</span><div class="mini" id="mini"></div><div class="puces" id="lieux"></div>
+<span class="lab">Dans quelle pièce ?</span><div class="puces" id="logements" style="margin:0 0 10px"></div><div class="mini" id="mini"></div><div class="puces" id="lieux"></div>
 <label class="lab" for="fPrecis">Où exactement ?</label><input class="champ" id="fPrecis" placeholder="Facultatif" autocomplete="off" maxlength="90"><div class="puces" id="puces"></div>
 <details id="plus"><summary>Plus d'options</summary><div id="zPlus"></div></details></div>
 <div class="pied"><button class="plein j" id="bOk">C'est rangé</button></div></section>
@@ -270,6 +275,7 @@ header{padding-top:calc(16px + env(safe-area-inset-top))}.tete{padding-top:calc(
 <section class="page" id="pInst"><div class="tete"><button class="rond ferme" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Installer l'appli</h2></div><div class="corps" id="inst"></div></section>
 <section class="page" id="pSauve"><div class="tete"><button class="rond ferme" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Sauvegarde</h2></div><div class="corps" id="sauve"></div></section>
 <section class="page" id="pCompte"><div class="tete"><button class="rond ferme" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Ton compte</h2></div><div class="corps" id="compte"></div></section>
+<section class="page" id="pLieu"><div class="tete"><button class="rond ferme" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="tLieu">Un lieu</h2></div><div class="corps" id="lieu"></div><div class="pied" id="lieuPied"></div></section>
 <section class="page" id="pChez" aria-label="Ta maison"><button class="rond ferme" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="corps" id="chez"></div></section>
 <div id="mot" role="status"></div>
 </main>
@@ -277,7 +283,7 @@ header{padding-top:calc(16px + env(safe-area-inset-top))}.tete{padding-top:calc(
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ---- pièces : e = étage, c = couleur du mur, m = meubles (centre x=0, sol y=0) ---- */
-const PIECES={
+const SOCLES={
 grenier:{d:'au grenier',n:'Grenier',e:3,c:'#b48a5e',p:['Carton du fond','Malle','Sous la fenêtre'],m:'<rect x="-46" y="-26" width="34" height="26" rx="2" fill="#d8b07a"/><path d="M-46-17h34M-29-26v26" stroke="#a87f4c" stroke-width="2.500"/><rect x="-40" y="-44" width="24" height="18" rx="2" fill="#c99c63"/><path d="M8-16q0-9 9-9h20q9 0 9 9v16H8z" fill="#7a3f33"/><path d="M8-13h38M27-16v7" stroke="#e8c27a" stroke-width="3"/>'},
 chambre:{d:'dans la chambre',n:'Chambre',e:2,c:'#7888b3',p:['Table de nuit','Haut de l\'armoire','Sous le lit'],m:'<rect x="-46" y="-40" width="7" height="40" rx="3" fill="#5a3f35"/><rect x="-42" y="-20" width="62" height="14" rx="4" fill="#f2ece0"/><path d="M-20-22h36q6 0 6 6v8h-42z" fill="#c9604c"/><rect x="-37" y="-28" width="17" height="9" rx="4" fill="#fff"/><path d="M-40-6h62v6h-5v-2h-52v2h-5z" fill="#5a3f35"/><rect x="28" y="-20" width="18" height="20" rx="2" fill="#6d4c3f"/><path d="M28-10h18" stroke="#4a332b" stroke-width="2"/><path d="M33-20v-6h8v6z" fill="#e9d9b4"/>'},
 sdb:{d:'dans la salle de bain',n:'Salle de bain',e:2,c:'#7fb0a8',p:['Sous le lavabo','Armoire à pharmacie','Panier'],m:'<path d="M-46-22h54v6q0 13-13 13h-28q-13 0-13-13z" fill="#fbfaf5"/><path d="M-49-24h60v5h-60z" fill="#e3e6df"/><path d="M-38-24v-12q0-6 6-6h4" fill="none" stroke="#dfe7e4" stroke-width="3.500"/><rect x="22" y="-24" width="24" height="24" rx="2" fill="#a8754f"/><rect x="19" y="-29" width="30" height="6" rx="3" fill="#fbfaf5"/><rect x="24" y="-60" width="20" height="22" rx="10" fill="#d9eef0"/>'},
@@ -293,7 +299,21 @@ buanderie:{d:'à la buanderie',n:'Buanderie',e:0,c:'#7ba0b8',p:['Au-dessus de la
 parents:{d:'chez les parents',n:'Chez les parents',e:-1,c:'#c0a15c',p:['Ancienne chambre','Garage','Buffet du salon'],m:'<path d="M-44-34q0-6 6-6h18q6 0 6 6v22h-30z" fill="#7a3f33"/><path d="M-50-20q0-5 5-5t5 5v6h22v-6q0-5 5-5t5 5v16h-42z" fill="#93513f"/><path d="M-46-4v4M-12-4v4" stroke="#3a2a25" stroke-width="4"/><rect x="22" y="-58" width="20" height="58" rx="3" fill="#5a3f35"/><circle cx="32" cy="-46" r="7" fill="#fbfaf5"/><path d="M32-50v4h3" stroke="#22292c" stroke-width="1.800" fill="none"/><path d="M32-34v14" stroke="#e8c27a" stroke-width="2"/><circle cx="32" cy="-18" r="3.500" fill="#e8c27a"/>'},
 box:{d:'au box',n:'Box',e:-1,c:'#8797a0',p:['Au fond','À gauche','Sur la pile'],m:'<rect x="-46" y="-24" width="32" height="24" rx="2" fill="#d8b07a"/><path d="M-46-15h32M-30-24v24" stroke="#a87f4c" stroke-width="2.500"/><rect x="-42" y="-42" width="24" height="18" rx="2" fill="#c99c63"/><rect x="-8" y="-20" width="26" height="20" rx="2" fill="#c99c63"/><path d="M-8-12h26" stroke="#a87f4c" stroke-width="2.500"/><path d="M30 0l-6-58M44 0l-8-58" stroke="#c9604c" stroke-width="4"/><path d="M29-10h13M27-24h13M26-38h12" stroke="#c9604c" stroke-width="3"/>'},
 voiture:{d:'dans la voiture',n:'Voiture',e:-1,c:'#9fb6b9',p:['Coffre','Boîte à gants','Sous le siège'],m:'<path d="M-52-20h30v20h-30z" fill="#4e7f95"/><path d="M-46-20v-7h18v7" fill="none" stroke="#2c4f5f" stroke-width="3"/><path d="M-14-46q8-3 10 5l5 27H-10zM-12-14h28q5 0 5 7v7h-33z" fill="#5a3f35"/><path d="M46 0v-20l-10-10" stroke="#22292c" stroke-width="5" fill="none"/><path d="M30-40l12 20" stroke="#22292c" stroke-width="4"/>'}};
-const estAilleurs=k=>PIECES[k].e<0;
+/* une clé de pièce = le genre de pièce, puis « @ » et l'identifiant du logement ou du lieu quand ce n'est pas la maison d'origine :
+   salon, salon@m1a2 (le salon d'un autre logement), parents@l3b4 (un lieu créé, dessiné selon son type) */
+const racine=k=>k.split('@')[0],chezQui=k=>k.split('@')[1]||'',cle=(b,m)=>m?b+'@'+m:b;
+const TYPES={ami:{t:'Un ami',g:'salon',b:'parents',c:'#7f93b8',p:['Entrée','Chambre d\'amis','Salon']},famille:{t:'La famille',g:'parents',b:'parents',c:'#c0a15c',p:['Ancienne chambre','Garage','Buffet du salon']},travail:{t:'Le travail',g:'bureau',b:'parents',c:'#7fa08f',p:['Tiroir du bureau','Casier','Vestiaire']},
+vacances:{t:'Les vacances',g:'vacances',b:'parents',c:'#7ec3c9',p:['Placard de l\'entrée','Chambre','Cuisine'],m:'<path d="M-46-34h38v6h-38zM-46-14h38v6h-38z" fill="#d8b07a"/><path d="M-46-46v46M-8-46v46" stroke="#8a5f3e" stroke-width="4"/><path d="M-43-39h32v5h-32zM-43-19h32v5h-32z" fill="#fbfaf5"/><path d="M8 0q-7-30 3-58 10 28 3 58z" fill="#e2703a"/><path d="M11-52v48" stroke="#fff" stroke-width="2"/><path d="M36 0v-40" stroke="#6b4a3a" stroke-width="3"/><path d="M20-34q3-20 16-21 13 1 16 21z" fill="#c9604c"/><path d="M31-34q1-15 5-21 4 6 5 21z" fill="#fbfaf5"/>'},autre:{t:'Autre',g:'box',b:'box',c:'#8797a0',p:['Au fond','À gauche','Sur la pile']}};
+const lieuDe=k=>S.lieux.find(l=>l.id===chezQui(k)),cleLieu=l=>cle(TYPES[l.type].b,l.id);
+const PIECES=new Proxy(SOCLES,{get(t,k){if(typeof k!=='string'||!k.includes('@'))return t[k];const b=t[racine(k)];if(!b||b.e>=0)return b;const l=lieuDe(k);if(!l)return b;const y=TYPES[l.type],chez=/^chez /i.test(l.nom);
+ return{e:-1,n:l.nom,d:chez?'chez'+l.nom.slice(4):`à « ${l.nom} »`,c:y.c,p:y.p,m:y.m||t[y.g].m}}});
+/* le genre du dessin : murs, sol et motif */
+const genre=k=>{const l=k.includes('@')&&SOCLES[racine(k)].e<0&&lieuDe(k);return l?TYPES[l.type].g:racine(k)};
+const estAilleurs=k=>SOCLES[racine(k)].e<0;
+/* les logements : la maison d'origine (S.nom, S.facade), puis S.maisons. S.vue est celui qu'on regarde, propre à l'appareil. */
+const logis=()=>S.maisons.some(m=>m.id===S.vue)?S.vue:'',logement=(id=logis())=>S.maisons.find(m=>m.id===id)||S,nomM=id=>logement(id).nom||(id?'Autre maison':'Chez toi'),plusieurs=()=>S.maisons.length>0,LOGIS=()=>['',...S.maisons.map(m=>m.id)];
+const avecM=(t,k)=>plusieurs()&&!estAilleurs(k)?`${t}, ${nomM(chezQui(k))}`:t,np=k=>avecM(PIECES[k].n,k),dd=k=>avecM(PIECES[k].d,k);
+const ailleursK=()=>[...['voiture','parents','box'],...S.lieux.map(cleLieu)].filter(k=>S.pieces.includes(k));
 /* ---- dessins des objets d'exemple (80 x 80) ---- */
 const F=(c,d)=>`<rect width="80" height="80" fill="${c}"/>${d}`;
 const ILLU={
@@ -344,25 +364,30 @@ const LISTE=[
 ['Enfants',[['Doudou de rechange','jouet','chambre','peluche'],['Vêtements pour plus tard','valise','grenier','habits bebe'],['Jouets de côté','jouet','grenier','jeux'],['Livres d\'enfant','livret','grenier','']]]];
 /* couleurs de façade au choix : [nom, couleur], la première est celle d'origine et suit seule l'heure */
 const FACADES={canard:['Bleu canard',''],brique:['Brique','#8a3b2c'],sapin:['Vert sapin','#2f5a45'],lavande:['Lavande','#5b4f7d'],ocre:['Ocre','#a3661b'],rose:['Vieux rose','#94485f']};
-const LIEUX=['voiture','parents','box'];
-const VERSION='1.4.0',CLE='ouJeLaiMis.v1',DEF=['grenier','chambre','sdb','bureau','salon','cuisine','entree','cave','garage','voiture','parents'];
-const neuf=()=>({v:3,objets:[],pieces:DEF.slice(),mode:'auto',perso:[],cartons:[],amis:[],masques:[],code:null,nom:null,facade:null});
+const VERSION='1.5.0',CLE='ouJeLaiMis.v1',DEF=['grenier','chambre','sdb','bureau','salon','cuisine','entree','cave','garage','voiture','parents'];
+const neuf=()=>({v:3,objets:[],pieces:DEF.slice(),mode:'auto',perso:[],cartons:[],amis:[],masques:[],code:null,nom:null,facade:null,maisons:[],lieux:[],vue:''});
 /* ne garde d'une sauvegarde (téléphone ou fichier) que ce que l'appli comprend ; null si ce n'en est pas une */
 const DESSIN=k=>Object.hasOwn(ILLU,k)?k:'boite',PHOTO=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 function lire(s){if(!s||typeof s!=='object'||!Array.isArray(s.objets)||!Array.isArray(s.pieces))return null;
  const txt=(x,n)=>typeof x==='string'?x.slice(0,n):'',date=x=>Number.isFinite(x)&&x>0?x:0,ident=x=>/^[a-z][\w-]{0,40}$/i.test(x)?x:null,L=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==='object'):[],T=(x,n)=>Array.isArray(x)?x.filter(y=>typeof y==='string'&&y).slice(0,n):[];
- const p=k=>Object.hasOwn(PIECES,k),r=neuf();
- r.cartons=L(s.cartons).filter(c=>ident(c.id)&&p(c.piece)&&c.n>0).map(c=>({id:c.id,n:Math.floor(c.n),piece:c.piece}));
+ const p=k=>typeof k==='string'&&Object.hasOwn(SOCLES,racine(k)),r=neuf(),ids=new Set();
+ const unique=(l,f)=>l.filter(x=>ident(x.id)&&!ids.has(x.id)&&f(x)&&ids.add(x.id));
+ r.maisons=unique(L(s.maisons),()=>true).slice(0,5).map(m=>({id:m.id,nom:txt(m.nom,28),facade:Object.hasOwn(FACADES,m.facade)?m.facade:null}));
+ r.lieux=unique(L(s.lieux),l=>txt(l.nom,20)&&Object.hasOwn(TYPES,l.type)).slice(0,8).map(l=>({id:l.id,nom:txt(l.nom,20),type:l.type}));
+ if(typeof s.vue==='string')r.vue=s.vue;
+ /* un logement ou un lieu inconnu : la chose revient dans la maison d'origine plutôt que d'être perdue. Dans le compte, « chez » est à part. */
+ const vraie=(k,chez)=>{const b=racine(k),i=chez||chezQui(k);return i&&(SOCLES[b].e<0?r.lieux.some(l=>l.id===i&&TYPES[l.type].b===b):r.maisons.some(m=>m.id===i))?cle(b,i):b};
+ r.cartons=L(s.cartons).filter(c=>ident(c.id)&&p(c.piece)&&c.n>0).map(c=>({id:c.id,n:Math.floor(c.n),piece:vraie(c.piece,c.chez)}));
  const vus=new Set();
  for(const o of L(s.objets)){if(!ident(o.id)||vus.has(o.id)||!txt(o.nom,60)||!p(o.piece))continue;vus.add(o.id);
-  const n={id:o.id,nom:txt(o.nom,60),piece:o.piece,precis:txt(o.precis,90),illu:DESSIN(o.illu),mots:txt(o.mots,200),date:date(o.date)||Date.now(),secret:!!o.secret,important:!!o.important,valeur:o.valeur>0&&Number.isFinite(o.valeur)?o.valeur:null};
+  const n={id:o.id,nom:txt(o.nom,60),piece:vraie(o.piece,o.chez),precis:txt(o.precis,90),illu:DESSIN(o.illu),mots:txt(o.mots,200),date:date(o.date)||Date.now(),secret:!!o.secret,important:!!o.important,valeur:o.valeur>0&&Number.isFinite(o.valeur)?o.valeur:null};
   for(const c of ['photo','facture'])n[c]=o[c]===1?1:typeof o[c]==='string'&&PHOTO.test(o[c])?o[c]:null;
   n.marque=o.marque&&Number.isFinite(o.marque.x)&&Number.isFinite(o.marque.y)?{x:o.marque.x,y:o.marque.y}:null;
   if(date(o.sorti))n.sorti=o.sorti;if(date(o.verif))n.verif=o.verif;if(txt(o.avant,160))n.avant=txt(o.avant,160);
   if(n.sorti&&o.pret&&txt(o.pret.qui,30))n.pret={qui:txt(o.pret.qui,30),rappel:o.pret.rappel>0?+o.pret.rappel:30};
   if(r.cartons.some(c=>c.id===o.carton))n.carton=o.carton;r.objets.push(n)}
- r.pieces=[...new Set(s.pieces.filter(p).concat(r.objets.map(o=>o.piece),r.cartons.map(c=>c.piece)))];if(!r.pieces.some(k=>!estAilleurs(k)))r.pieces.push('salon');
- r.perso=(Array.isArray(s.perso)?s.perso:[]).filter(m=>Array.isArray(m)&&txt(m[0],60)&&p(m[2])).map(m=>[txt(m[0],60),DESSIN(m[1]),m[2],'']);
+ r.pieces=[...new Set(s.pieces.filter(p).filter(k=>vraie(k)===k).concat(r.objets.map(o=>o.piece),r.cartons.map(c=>c.piece)))];for(const m of['',...r.maisons.map(m=>m.id)])if(!r.pieces.some(k=>!estAilleurs(k)&&chezQui(k)===m))r.pieces.push(cle('salon',m));
+ r.perso=(Array.isArray(s.perso)?s.perso:[]).filter(m=>Array.isArray(m)&&txt(m[0],60)&&p(m[2])).map(m=>[txt(m[0],60),DESSIN(m[1]),racine(m[2]),'']);
  r.amis=T(s.amis,8);r.masques=T(s.masques,20);r.mode=['auto','clair','sombre'].includes(s.mode)?s.mode:'auto';r.code=/^\d{4}$/.test(s.code)?s.code:null;
  r.nom=typeof s.nom==='string'?s.nom.slice(0,28):null;r.facade=Object.hasOwn(FACADES,s.facade)?s.facade:null;
  if(!r.code)r.objets.forEach(o=>o.secret=false);return r}
@@ -388,8 +413,8 @@ const garder=(part=true)=>{if(part)synchroBientot();clearTimeout(balai);balai=se
 const img=o=>o.photo&&o.photo!==1?`<img src="${esc(o.photo)}" alt="">`:`<svg viewBox="0 0 80 80" aria-hidden="true">${ill(o.illu)}</svg>`;
 const cartonDe=o=>o.carton&&S.cartons.find(c=>c.id===o.carton);
 const pl=o=>{const c=cartonDe(o);return c?c.piece:o.piece};
-const pour=k=>({parents:'chez les parents'})[k]||PIECES[k].d.replace(/^dans /,'pour ').replace(/^au /,'pour le ').replace(/^à /,'pour ');
-const ou=o=>{const c=cartonDe(o);return c?`Carton ${c.n}, ${pour(c.piece)}`:PIECES[o.piece].n+(o.precis?' · '+o.precis:'')};
+const pour=k=>/^chez/.test(PIECES[k].d)?PIECES[k].d:avecM(PIECES[k].d.replace(/^dans /,'pour ').replace(/^au /,'pour le ').replace(/^à /,'pour '),k);
+const ou=o=>{const c=cartonDe(o);return c?`Carton ${c.n}, ${pour(c.piece)}`:np(o.piece)+(o.precis?' · '+o.precis:'')};
 let ouvert=false;const cache=o=>o.secret&&!ouvert;
 const dans=p=>S.objets.filter(o=>o.piece===p&&!cartonDe(o));
 const quand=t=>{const n=Math.round((new Date().setHours(12,0,0,0)-new Date(t).setHours(12,0,0,0))/864e5);
@@ -397,15 +422,18 @@ const quand=t=>{const n=Math.round((new Date().setHours(12,0,0,0)-new Date(t).se
 
 /* ---- la maison ---- */
 const A=640,X=16,L=328,H=84,D=20,G=6;
-function plan(){
- const r={},et=[2,1,0].map(e=>Object.keys(PIECES).filter(k=>PIECES[k].e===e&&S.pieces.includes(k)));
- const gr=S.pieces.includes('grenier');let y=gr?16:30,sol=null;
- if(gr){r.grenier={x:X,y,w:L,h:96,toit:1};y+=96+D}
+function plan(m=logis()){
+ const r={},et=[2,1,0].map(e=>Object.keys(SOCLES).filter(k=>SOCLES[k].e===e).map(k=>cle(k,m)).filter(k=>S.pieces.includes(k)));
+ const gr=S.pieces.includes(cle('grenier',m));let y=gr?16:30,sol=null;
+ if(gr){r[cle('grenier',m)]={x:X,y,w:L,h:96,toit:1};y+=96+D}
  et.forEach((ks,i)=>{if(i===2)sol=y;if(!ks.length)return;const w=(L-G*(ks.length-1))/ks.length;
   ks.forEach((k,j)=>r[k]={x:X+j*(w+G),y,w,h:H});y+=H+D});
- const b=sol-D-H,on=k=>S.pieces.includes(k);
- if(on('parents'))r.parents={x:A+16,y:b,w:150,h:H};if(on('box'))r.box={x:A+194,y:b,w:148,h:H};if(on('voiture'))r.voiture={x:A+94,y:sol+10,w:170,h:H};
- return{r,sol,bas:y,gr}}
+ /* ailleurs : deux lieux par rangée, les suivantes montent sur la colline */
+ const b=sol-D-H,l=ailleursK(),places=[l.includes('parents')?'parents':null,l.includes('box')?'box':null];
+ for(const k of l)if(!['parents','box','voiture'].includes(k)){const i=places.indexOf(null);i<0?places.push(k):places[i]=k}
+ places.forEach((k,i)=>{if(k)r[k]={x:A+(i%2?genre(k)==='box'?194:202:16),y:b-(i>>1)*172,w:i%2?148:150,h:H}});
+ if(l.includes('voiture'))r.voiture={x:A+94,y:sol+10,w:170,h:H};
+ return{r,sol,bas:y,gr,rangs:Math.max(1,Math.ceil(places.length/2))}}
 /* ---- habillages ---- */
 const ENCRE='#10262d';
 /* reprend chaque forme d'un dessin en une seule couleur, épaissie de e : sert aux ombres et aux contours */
@@ -420,7 +448,7 @@ const CHAT='<g class="queue"><path d="M8-3q12 0 12-9" fill="none" stroke="#2b243
 /* quand il n'y a rien à montrer : le chat attend sous la lampe, à côté de d */
 const scenette=d=>`<svg class="scenette" viewBox="0 0 300 150" aria-hidden="true"><ellipse cx="150" cy="134" rx="118" ry="11" fill="var(--creux)"/><path d="M138 42h24l66 92H72z" fill="url(#gcone)"/><circle cx="150" cy="44" r="38" fill="url(#ghalo)"/><path d="M150-20v50" stroke="var(--encre)" stroke-width="2"/><path d="M132 44q0-18 18-18t18 18z" fill="#f4c343"/><g transform="translate(118 132) scale(1.5)">${CHAT}${YEUX}</g><g transform="translate(186 134) scale(1.15)">${fx(d)}</g></svg>`;
 const CARTONV='<path d="M-26-30h52V0h-52z" fill="#d8b07a"/><path d="M-26-30l-12-9h20l10 9zM26-30l12-9H18L8-30z" fill="#c99c63"/><path d="M-5-30H5v13H-5z" fill="#f3dfb4"/>',LOUPE='<path d="M9-20 24-3" stroke="#c9604c" stroke-width="8" stroke-linecap="round"/><circle cx="-2" cy="-32" r="17" fill="#cfe9ee" stroke="#1f4a60" stroke-width="6"/><path d="M-11-34a9 9 0 0 1 9-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
-const MOTIFS={grenier:'planche',chambre:'rayure',sdb:'carreau',bureau:'rayure',enfant:'pois',salon:'losange',cuisine:'carreau',entree:'rayure',cave:'brique',garage:'brique',buanderie:'carreau',parents:'losange',box:'planche'};
+const MOTIFS={grenier:'planche',chambre:'rayure',sdb:'carreau',bureau:'rayure',enfant:'pois',salon:'losange',cuisine:'carreau',entree:'rayure',cave:'brique',garage:'brique',buanderie:'carreau',parents:'losange',box:'planche',vacances:'planche'};
 const DEFS=`<defs><linearGradient id="gcone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe9a3" stop-opacity=".85"/><stop offset="1" stop-color="#ffd97a" stop-opacity=".18"/></linearGradient><radialGradient id="ghalo"><stop stop-color="#ffe7a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffd16b" stop-opacity="0"/></radialGradient><linearGradient id="gmur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
 <pattern id="mrayure" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0h5v12H0z" fill="#fff" opacity=".17"/></pattern><pattern id="mpois" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.700" fill="#fff" opacity=".4"/><circle cx="9" cy="9" r="1.700" fill="#fff" opacity=".4"/></pattern><pattern id="mcarreau" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 .5h10M.5 0v10" stroke="#fff" stroke-width="1.200" opacity=".32"/></pattern><pattern id="mlosange" width="14" height="18" patternUnits="userSpaceOnUse"><path d="M7 1l5 8-5 8-5-8z" fill="#fff" opacity=".17"/><circle cx="7" cy="9" r="1.300" fill="#fff" opacity=".4"/></pattern><pattern id="mplanche" width="40" height="13" patternUnits="userSpaceOnUse"><path d="M0 .6h40M24 0v13" stroke="#2a1a10" stroke-width="1.200" opacity=".26"/></pattern><pattern id="mbrique" width="18" height="12" patternUnits="userSpaceOnUse"><path d="M0 .5h18M0 6.500h18M5 0v6M14 6v6" stroke="#000" stroke-width="1" opacity=".2"/></pattern></defs>`;
 const pin=(x,y,h,c)=>`<path d="M${x-3} ${y-8}h6v10h-6z" fill="#4a3528"/><path d="M${x} ${y-h}L${x-h*.24} ${y-h*.52}h${h*.1}L${x-h*.34} ${y-6}h${h*.68}L${x+h*.14} ${y-h*.52}h${h*.1}z" fill="${c}"/>`;
@@ -444,27 +472,31 @@ function maison(P,mini){const haut=P.gr?112:22;
  if(!mini)o+=ailleurs(P);
  for(const k in P.r){if(mini&&estAilleurs(k))continue;o+=chambre(P,k)}
  return o+'</g>'}
-function ailleurs(P){const s=P.sol,b=s-D-H,g=[];
+function ailleurs(P){const s=P.sol,g=[];
  g.push(fx(`<path d="M${A-110} ${s+78}h1400v900h-1400z" fill="var(--rue)"/>`)+`<path d="M${A-60} ${s+150}h900" stroke="#f3ead2" stroke-width="5" stroke-dasharray="34 26" opacity=".75"/>`);
- if(P.r.parents)g.push(fx(`<rect x="${A+36}" y="${b-56}" width="18" height="44" fill="var(--toit2)"/><rect x="${A+32}" y="${b-60}" width="26" height="8" rx="2" fill="var(--toit)"/>`)+fx(`<rect x="${A+9}" y="${b-6}" width="164" height="${H+D+7}" fill="var(--cadre)"/>`,4)+fx(`<path d="M${A-3} ${b}L${A+91} ${b-62}L${A+185} ${b}z" fill="var(--toit)"/>`,4)+`<path d="M${A+8} ${b-6}L${A+91} ${b-60}L${A+174} ${b-6}" fill="none" stroke="var(--toit2)" stroke-width="6" stroke-dasharray="10 2.500"/>`+fx(`<circle cx="${A+91}" cy="${b-22}" r="11" fill="#ffd97a"/><path d="M${A+91} ${b-33}v22M${A+80} ${b-22}h22" stroke="var(--toit2)" stroke-width="2.500"/>`));
- if(P.r.box)g.push(fx(`<rect x="${A+184}" y="${b-34}" width="168" height="${H+D+35}" rx="4" fill="var(--mur)"/>`,4)+`<path d="M${A+194} ${b-23}h148M${A+194} ${b-15}h148M${A+194} ${b-7}h148" stroke="#dfe6e2" stroke-width="5" opacity=".85"/>`);
+ const toits=['var(--toit)','#4f7f8c','#5f8a58','#a8703f','#7d6a9a','#b0587a'];
+ for(let q=P.rangs-1;q>0;q--)g.push(`<ellipse cx="${A+180}" cy="${s-q*172+88}" rx="${360+q*30}" ry="92" fill="color-mix(in oklab,var(--pre),var(--c2) ${q*22}%)"/>`);
+ Object.keys(P.r).filter(k=>estAilleurs(k)&&k!=='voiture').sort((x,y)=>P.r[x].y-P.r[y].y).forEach(k=>{const a=P.r[k],b=a.y;
+  if(genre(k)==='box'){const o=a.x-10;g.push(fx(`<rect x="${o}" y="${b-34}" width="168" height="${H+D+35}" rx="4" fill="var(--mur)"/>`,4)+`<path d="M${o+10} ${b-23}h148M${o+10} ${b-15}h148M${o+10} ${b-7}h148" stroke="#dfe6e2" stroke-width="5" opacity=".85"/>`)}
+  else{const o=a.x-16,t=k==='parents'?toits[0]:toits[1+Math.max(0,S.lieux.findIndex(l=>l.id===chezQui(k)))%5];
+   g.push(fx(`<rect x="${o+36}" y="${b-56}" width="18" height="44" fill="var(--toit2)"/><rect x="${o+32}" y="${b-60}" width="26" height="8" rx="2" fill="${t}"/>`)+fx(`<rect x="${o+9}" y="${b-6}" width="164" height="${H+D+7}" fill="var(--cadre)"/>`,4)+fx(`<path d="M${o-3} ${b}L${o+91} ${b-62}L${o+185} ${b}z" fill="${t}"/>`,4)+`<path d="M${o+8} ${b-6}L${o+91} ${b-60}L${o+174} ${b-6}" fill="none" stroke="var(--toit2)" stroke-width="6" stroke-dasharray="10 2.500"/>`+fx(`<circle cx="${o+91}" cy="${b-22}" r="11" fill="#ffd97a"/><path d="M${o+91} ${b-33}v22M${o+80} ${b-22}h22" stroke="var(--toit2)" stroke-width="2.500"/>`))}});
  if(P.r.voiture)g.push(fx(`<path d="M${A+62} ${s+66}L${A+86} ${s+6}q3-10 14-10h158q11 0 16 10l30 60z" fill="#cf5f49"/><rect x="${A+14}" y="${s+56}" width="336" height="61" rx="25" fill="#cf5f49"/>`,4)+`<path d="M${A+38} ${s+62}h270" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".3"/><path d="M${A+16} ${s+96}h332" stroke="#9e402f" stroke-width="5"/>`+fx(`<rect x="${A+336}" y="${s+70}" width="13" height="15" rx="5" fill="#ffe08a"/><rect x="${A+14}" y="${s+70}" width="9" height="15" rx="4" fill="#7b2432"/>`)+`<path d="M${A+349} ${s+77}l130-24v66z" fill="#ffe7a0" style="opacity:calc(var(--etoiles)*.3)"/>`+fx([62,306].map(x=>`<circle cx="${A+x}" cy="${s+116}" r="21" fill="#22292c"/><circle cx="${A+x}" cy="${s+116}" r="10" fill="#dfe3dc"/><circle cx="${A+x}" cy="${s+116}" r="3" fill="#22292c"/>`).join('')));
  return g.join('')}
 const niche=()=>{const l=S.objets.filter(o=>!cartonDe(o)&&!estAilleurs(o.piece)&&S.pieces.includes(o.piece)).sort((a,b)=>b.date-a.date)[0];return l?l.piece:['salon','chambre','cuisine'].find(k=>S.pieces.includes(k))};
-function chambre(P,k){const a=P.r[k],p=PIECES[k],n=dans(k).length,x=a.x,y=a.y,w=a.w,h=a.h,cx=x+w/2,sol=y+h,e=Math.min(1,w/106)*(a.toit?1:.92),by=w<95?y+12:sol+10,v=k==='voiture',i=Math.min(11,w*.1),f=10;
- const forme=c=>a.toit?`<path class="${c}" d="M34 ${sol} 180 ${y+6} 326 ${sol}z"`:`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${v?9:1}"`,ht=a.toit?y+6:y,lh=a.toit?26:12,et=w*(a.toit?.16:.34),mo=MOTIFS[k];
- let o=`<g class="piece" data-p="${k}" tabindex="0" role="button" aria-label="${p.n}, ${n} objet${n>1?'s':''}">`;
+function chambre(P,k){const a=P.r[k],p=PIECES[k],n=dans(k).length,x=a.x,y=a.y,w=a.w,h=a.h,cx=x+w/2,sol=y+h,g=genre(k),e=Math.min(1,w/106)*(a.toit?1:.92),by=w<95?y+12:sol+10,v=k==='voiture',i=Math.min(11,w*.1),f=10;
+ const forme=c=>a.toit?`<path class="${c}" d="M34 ${sol} 180 ${y+6} 326 ${sol}z"`:`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${v?9:1}"`,ht=a.toit?y+6:y,lh=a.toit?26:12,et=w*(a.toit?.16:.34),mo=MOTIFS[g];
+ let o=`<g class="piece" data-p="${k}" tabindex="0" role="button" aria-label="${esc(p.n)}, ${n} objet${n>1?'s':''}">`;
  o+=`${forme('mu')} style="fill:color-mix(in oklab,${p.c},var(--teinte) var(--pteinte))"/>`;
  if(mo)o+=`${forme('')} fill="url(#m${mo})"/>`;
  if(!v){if(a.toit)o+=`<path d="M${34+15} ${sol-f}H${326-15}L326 ${sol}H34z" fill="var(--sol1)"/>`;
-  else o+=`<path d="M${x+i} ${sol-f}H${x+w-i}L${x+w} ${sol}H${x}z" fill="${k==='sdb'||k==='cuisine'||k==='buanderie'?'#d9d2c0':k==='cave'||k==='garage'||k==='box'?'#8d8a84':'var(--sol1)'}"/><path d="M${x+w*.28} ${sol-f}L${x+w*.2} ${sol}M${cx} ${sol-f}V${sol}M${x+w*.72} ${sol-f}L${x+w*.8} ${sol}" stroke="#2a1a10" stroke-width="1" opacity=".3"/><path d="M${x} ${y}l${i} 6V${sol-f}L${x} ${sol}z" fill="#000" opacity=".2"/><path d="M${x+w} ${y}l${-i} 6V${sol-f}L${x+w} ${sol}z" fill="#000" opacity=".11"/><path d="M${x} ${y}h${w}l${-i} 6H${x+i}z" fill="#000" opacity=".3"/><path d="M${x+i} ${sol-f-1.500}H${x+w-i}" stroke="#fff" stroke-width="3" opacity=".5"/>`;}
+  else o+=`<path d="M${x+i} ${sol-f}H${x+w-i}L${x+w} ${sol}H${x}z" fill="${g==='sdb'||g==='cuisine'||g==='buanderie'?'#d9d2c0':g==='cave'||g==='garage'||g==='box'?'#8d8a84':'var(--sol1)'}"/><path d="M${x+w*.28} ${sol-f}L${x+w*.2} ${sol}M${cx} ${sol-f}V${sol}M${x+w*.72} ${sol-f}L${x+w*.8} ${sol}" stroke="#2a1a10" stroke-width="1" opacity=".3"/><path d="M${x} ${y}l${i} 6V${sol-f}L${x} ${sol}z" fill="#000" opacity=".2"/><path d="M${x+w} ${y}l${-i} 6V${sol-f}L${x+w} ${sol}z" fill="#000" opacity=".11"/><path d="M${x} ${y}h${w}l${-i} 6H${x+i}z" fill="#000" opacity=".3"/><path d="M${x+i} ${sol-f-1.500}H${x+w-i}" stroke="#fff" stroke-width="3" opacity=".5"/>`;}
  o+=`${forme('')} fill="url(#gmur)"/>`;
  o+=`<g transform="translate(${cx} ${sol-3}) scale(${e})">${fx(p.m)}</g>`;
  const ch=P.chat===k?`<g transform="translate(${a.toit?232:x+w-20} ${sol-2}) scale(.62)">`:'';if(ch)o+=ch+CHAT+'</g>';
  o+=`${forme('nuit')}/>`;if(ch)o+=ch+YEUX+'</g>';
  o+=`<path class="cone" d="M${cx-9} ${ht+lh+9}h18L${cx+et} ${sol}H${cx-et}z"/><circle class="halo" cx="${cx}" cy="${ht+lh+11}" r="${Math.min(30,h*.33)}"/><path d="M${cx} ${ht}v${lh}" stroke="${ENCRE}" stroke-width="1.500"/><path class="abat" d="M${cx-11} ${ht+lh+10}q0-11 11-11t11 11z"/>`;
  const bx=x+w-(a.toit?24:11);
- return o+`${forme('cadre')}/><g class="poses"></g><rect x="${x}" y="${sol}" width="${w}" height="${D}" fill="transparent"/><g class="plaque"><text class="nom" ${v||k==='box'||a.toit?'':'style="fill:var(--nomc)"'} x="${x+(a.toit?18:5)}" y="${sol+14.5}">${p.n}</text>${n?`<circle cx="${bx}" cy="${by}" r="8" fill="var(--lampe)"/><text class="num" text-anchor="middle" x="${bx}" y="${by+4}">${n}</text>`:''}</g></g>`}
+ return o+`${forme('cadre')}/><g class="poses"></g><rect x="${x}" y="${sol}" width="${w}" height="${D}" fill="transparent"/><g class="plaque"><text class="nom" ${v||g==='box'||a.toit?'':'style="fill:var(--nomc)"'} x="${x+(a.toit?18:5)}" y="${sol+14.5}">${esc(p.n)}</text>${n?`<circle cx="${bx}" cy="${by}" r="8" fill="var(--lampe)"/><text class="num" text-anchor="middle" x="${bx}" y="${by+4}">${n}</text>`:''}</g></g>`}
 const svg=$('scene');let cote=0,P,vb=null,focus=null,raf=0;
 const pieceEl=k=>svg.querySelector(`[data-p="${k}"]`);
 /* cadre un rectangle du dessin dans une zone de l'écran */
@@ -473,7 +505,7 @@ function cadrer(r,z,bas){const W=svg.clientWidth,Hh=svg.clientHeight,e=Math.min(
 function vue(){const W=svg.clientWidth,Hh=svg.clientHeight;
  if(focus&&P.r[focus]){const a=P.r[focus],w=Math.min(a.w,a.toit?170:150);return cadrer({x:a.x+a.w/2-w/2,y:a.y-6,w,h:a.h+12},{x:0,y:10,w:W,h:Hh*.4-12})}
  const h=E||T?8:document.querySelector('header').offsetHeight,d=E||T?$('feuille').offsetHeight:$('dock').offsetHeight;
- if(cote)return cadrer({x:A-8,y:P.sol-174,w:378,h:330},{x:4,y:h,w:W-8,h:Hh-h-d-12},1);
+ if(cote)return cadrer({x:A-8,y:P.sol-174-(P.rangs-1)*172,w:380,h:330+(P.rangs-1)*172},{x:4,y:h,w:W-8,h:Hh-h-d-12},1);
  return cadrer({x:-12,y:-9,w:384,h:P.bas+24},{x:4,y:h,w:W-8,h:Hh-h-d-12},1)}
 function aller(net){const a=vb,b=vue(),t0=performance.now(),dur=net||!a||matchMedia('(prefers-reduced-motion:reduce)').matches?0:720;cancelAnimationFrame(raf);
  const pas=t=>{const k=dur?Math.min(1,Math.max(0,(t-t0)/dur)):1,e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;vb=dur?a.map((v,i)=>v+(b[i]-v)*e):b;svg.setAttribute('viewBox',vb.map(v=>v.toFixed(2)).join(' '));if(k<1)raf=requestAnimationFrame(pas)};
@@ -485,12 +517,21 @@ function poser(k,os){svg.querySelectorAll('.poses').forEach(g=>g.innerHTML='');i
  return`<g class="pose" style="animation-delay:${i*90}ms"><rect x="${x-2}" y="${y-2}" width="${t+4}" height="${t+4}" rx="8" fill="var(--lampe)"/><svg x="${x}" y="${y}" width="${t}" height="${t}" viewBox="0 0 80 80">${o.photo&&o.photo!==1?`<image href="${esc(o.photo)}" width="80" height="80" preserveAspectRatio="xMidYMid slice"/>`:ill(o.illu)}</svg></g>`}).join('')}
 function alertes(){const l=[];S.objets.forEach(o=>{const n=cache(o)?'Un objet discret':o.nom;
  if(o.sorti)l.push({o,n,t:o.pret?`chez ${o.pret.qui}, prêté ${quand(o.sorti)}${o.pret.rappel&&Date.now()-o.sorti>o.pret.rappel*864e5?', à réclamer':''}`:'sorti '+quand(o.sorti),b:o.pret?'Rendu':'Remis',a:'remis'});
- else if(o.important&&!o.carton&&!cache(o)&&Date.now()-(o.verif||o.date)>90*864e5)l.push({o,n,t:`toujours ${PIECES[o.piece].d} ?`,b:'Oui',a:'verif'})});return l}
+ else if(o.important&&!o.carton&&!cache(o)&&Date.now()-(o.verif||o.date)>90*864e5)l.push({o,n,t:`toujours ${dd(o.piece)} ?`,b:'Oui',a:'verif'})});return l}
 function bandeau(){const l=alertes(),a=l[0];$('sortis').innerHTML=!S.objets.length?'<button class="sorti" data-premier><span style="white-space:normal;padding:5px 0;line-height:1.35">La maison dort. Range un premier objet, <b>sa lampe s\'allumera</b>.</span><i>Ranger</i></button>'+(lireC()?'':'<button class="sorti deja" data-page="pCompte"><span>J\'ai déjà un compte</span></button>'):!a?'':l.length<2?`<button class="sorti" data-${a.a}="${a.o.id}"><span><b>${esc(a.n)}</b> : ${esc(a.t)}</span><i>${a.b}</i></button>`:
  `<button class="sorti" data-voir><span><b>${l.length} choses à voir</b> : ${esc(l.map(x=>x.n).join(', '))}</span><i>Voir</i></button>`}
-function boutonsCote(){const n=LIEUX.some(k=>S.pieces.includes(k));$('cotes').hidden=!n;document.querySelector('header h1').classList.toggle('court',n);if(!n)cote=0;$('cotes').querySelectorAll('button').forEach(b=>{b.classList.toggle('ok',+b.dataset.cote===cote);b.setAttribute('aria-pressed',+b.dataset.cote===cote)})}
-function tourner(c){if(c===cote||$('cotes').hidden)return;cote=c;boutonsCote();aller()}
-function dessiner(){boutonsCote();P=plan();P.chat=niche();svg.innerHTML=maison(P);bandeau();lumiere(focus);aller(true);if(E)question();else if(T)maisonTrois()}
+/* une vue par logement, puis « Ailleurs » */
+const vues=()=>[...LOGIS().map(m=>[0,m]),...(ailleursK().length?[[1,'']]:[])];
+function boutonsCote(){const v=vues(),n=v.length>1,m=logis();if(!ailleursK().length)cote=0;$('cotes').hidden=!n;$('cotes').classList.toggle('large',plusieurs());document.querySelector('header h1').classList.toggle('court',n);
+ $('cotes').innerHTML=v.map(([c,x])=>{const ok=c===cote&&(c||x===m);return`<button data-cote="${c}" data-chez="${x}" class="${ok?'ok':''}" aria-pressed="${ok}">${c?'Ailleurs':esc(plusieurs()?nomM(x):'Chez toi')}</button>`}).join('');const ok=$('cotes').querySelector('.ok');if(ok&&plusieurs())$('cotes').scrollLeft=ok.offsetLeft-60}
+function tourner(c,m=logis()){if(c===cote&&(c||m===logis()))return;const v=vues(),i=v.findIndex(x=>x[0]===cote&&(x[0]||x[1]===logis())),j=v.findIndex(x=>x[0]===c&&(c||x[1]===m)),neuve=!c&&m!==logis();
+ if(neuve){changer(m);if(!cote){cote=c;boutonsCote();aller(true);svg.classList.remove('vientD','vientG');void svg.getBoundingClientRect();svg.classList.add(j>i?'vientD':'vientG');return}}cote=c;boutonsCote();aller()}
+function glisser(sens){const v=vues(),i=v.findIndex(x=>x[0]===cote&&(x[0]||x[1]===logis())),n=v[i+sens];if(n)tourner(...n)}
+/* passe à un autre logement : sa façade, ses pièces */
+function changer(m){S.vue=m;garder(false);ciel();batir();lumiere(null)}
+function batir(){P=plan();P.chat=niche();svg.innerHTML=maison(P)}
+const montrerLogis=k=>{if(!estAilleurs(k)&&chezQui(k)!==logis())changer(chezQui(k))};
+function dessiner(){boutonsCote();batir();bandeau();lumiere(focus);aller(true);if(E)question();else if(T)maisonTrois()}
 /* ---- feuille du bas ---- */
 let jeton=0;const attendre=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms));
 const vigSecret=()=>'<span class="vig"><svg viewBox="0 0 80 80">'+ill('secret')+'</svg></span>';
@@ -501,11 +542,11 @@ const ARTICLES={bureau:'papiers-importants-combien-de-temps',perdu:'retrouver-ob
 let enLigne=[];/* rien ne s'affiche tant que l'article n'est pas publié sur le site */
 fetch('https://tiroirdeshabitudes.com/carnet/articles.json').then(r=>r.ok?r.json():[]).then(l=>{enLigne=Array.isArray(l)?l:[]}).catch(()=>{});
 const feuillet=k=>{const s=ARTICLES[k],a=enLigne.find(x=>x.slug===s);return!a||S.masques.includes(s)?'':`<div class="feuillet"><a href="https://tiroirdeshabitudes.com/carnet/${s}/"><small>À lire dans Le Carnet</small><b>${esc(a.titre).replace(/ ([?:!])/g,'\u00a0$1')}</b></a><button data-masque="${k}" aria-label="Masquer cet article"><svg class="ic" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`};
-function feuillePiece(k){const os=dans(k);$('feuille').innerHTML=`<div class="corps"><h2 style="font-size:28px;margin-bottom:14px">${PIECES[k].n}</h2>${os.map(o=>rang(o)).join('')||'<p class="vide">Rien de noté dans cette pièce pour l\'instant.</p>'}${feuillet(k)}</div><div class="pied"><button class="plein j" data-ici="${k}">Ranger quelque chose ici</button></div>`}
+function feuillePiece(k){const os=dans(k);$('feuille').innerHTML=`<div class="corps"><h2 style="font-size:28px;margin-bottom:14px">${esc(np(k))}</h2>${os.map(o=>rang(o)).join('')||'<p class="vide">Rien de noté dans cette pièce pour l\'instant.</p>'}${feuillet(racine(k))}</div><div class="pied"><button class="plein j" data-ici="${k}">Ranger quelque chose ici</button></div>`}
 const I={loupe:'<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/>',prete:'<path d="M4 12h13M12 6l6 6-6 6"/>',place:'<path d="M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',bin:'<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${I[n]}</svg>`;
 const euro=n=>Number(n).toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:n%1?2:0});
-function feuilleObjet(o){const c=cartonDe(o),lieu=PIECES[o.piece].n;
+function feuilleObjet(o){const c=cartonDe(o),lieu=np(o.piece);
  $('feuille').innerHTML=`<div class="corps"><div class="obj"><button class="grande" id="grande" aria-label="Agrandir la photo">${img(o)}${o.marque&&o.photo?`<i class="vis"></i>`:''}</button><div><h2>${esc(o.nom)}</h2><p class="ou etiq">${esc(c?`Carton ${c.n}, ${pour(c.piece)}`:o.precis||lieu)}</p>
  <p class="quand">${o.pret?`Prêté à ${esc(o.pret.qui)} ${quand(o.sorti)}`:o.sorti?'Sorti '+quand(o.sorti):(o.precis&&!c?lieu+', rangé ':'Rangé ')+(o.par?`par ${esc(o.par)} `:'')+quand(o.date)}${o.verif&&o.verif>o.date?', vérifié '+quand(o.verif):''}</p></div></div>
  ${o.valeur||o.facture?`<p class="quand" style="margin-top:12px">${[o.valeur&&'Valeur : '+euro(o.valeur),o.facture&&'facture en photo'].filter(Boolean).join(', ')}</p>`:''}${o.avant?`<p class="quand" style="margin-top:12px">Avant : ${esc(o.avant)}</p>`:''}
@@ -518,17 +559,17 @@ function feuillePret(o){PR={id:o.id,rappel:30};const qui=[...new Set(S.objets.ma
 /* le repère suit le recadrage de la photo (object-fit: cover ou contain) */
 function placerMarque(b,o,contain){const v=b.querySelector('.vis'),im=b.querySelector('img');if(!v||!im)return;const f=()=>{const W=im.clientWidth,h=im.clientHeight,e=Math[contain?'min':'max'](W/im.naturalWidth,h/im.naturalHeight);v.style.left=im.offsetLeft+W/2+(o.marque.x-.5)*im.naturalWidth*e+'px';v.style.top=im.offsetTop+h/2+(o.marque.y-.5)*im.naturalHeight*e+'px'};im.complete&&im.naturalWidth?f():im.onload=f}
 const montrer=b=>{$('feuille').classList.toggle('vue',b)};
-async function ouvrirPiece(k){const j=++jeton;focus=k;cote=+estAilleurs(k);boutonsCote();svg.classList.add('zoom');feuillePiece(k);poser(null);lumiere('');aller();montrer(true);await attendre(420);if(j!==jeton)return;lumiere(k);poser(k,dans(k).filter(o=>!o.sorti&&!cache(o)))}
-async function ouvrirObjet(id,rapide){if(E||T)quitterEnquete();const o=S.objets.find(x=>x.id===id),j=++jeton;if(!o)return;if(cache(o))return code('Objet discret',()=>ouvrirObjet(id,rapide));fermerPages();const lp=pl(o),meme=focus===lp;focus=lp;cote=+estAilleurs(lp);boutonsCote();svg.classList.add('zoom');
+async function ouvrirPiece(k){const j=++jeton;montrerLogis(k);focus=k;cote=+estAilleurs(k);boutonsCote();svg.classList.add('zoom');feuillePiece(k);poser(null);lumiere('');aller();montrer(true);await attendre(420);if(j!==jeton)return;lumiere(k);poser(k,dans(k).filter(o=>!o.sorti&&!cache(o)))}
+async function ouvrirObjet(id,rapide){if(E||T)quitterEnquete();const o=S.objets.find(x=>x.id===id),j=++jeton;if(!o)return;if(cache(o))return code('Objet discret',()=>ouvrirObjet(id,rapide));fermerPages();const lp=pl(o),meme=focus===lp;montrerLogis(lp);focus=lp;cote=+estAilleurs(lp);boutonsCote();svg.classList.add('zoom');
  if(meme&&rapide){feuilleObjet(o);montrer(true);poser(lp,o.sorti?[]:[o]);return}
  montrer(false);poser(null);lumiere('');await attendre(380);if(j!==jeton)return;aller();await attendre(700);if(j!==jeton)return;lumiere(lp);feuilleObjet(o);montrer(true);await attendre(200);if(j===jeton)poser(lp,o.sorti?[]:[o])}
 function rentrer(){jeton++;focus=null;if(E||T)quitterEnquete();svg.classList.remove('zoom');montrer(false);poser(null);lumiere(null);aller()}
 /* ---- pages : chacune est une pièce de la maison ---- */
-const DECOR={pCherche:'salon',pQuoi:'grenier',pRange:'entree',pVoir:'entree',pInv:'bureau',pCartons:'box',pCode:'cave',pInst:'salon',pSauve:'grenier',pCompte:'entree'};
+const DECOR={pCherche:'salon',pQuoi:'grenier',pRange:'entree',pVoir:'entree',pInv:'bureau',pCartons:'box',pCode:'cave',pInst:'salon',pSauve:'grenier',pCompte:'entree',pLieu:'entree'};
 function papier(id,k){const t=$(id).querySelector('.tete');let p=t.querySelector('.papier');if(!p){t.insertAdjacentHTML('afterbegin','<svg class="papier" aria-hidden="true"></svg>');p=t.firstChild}if(p.dataset.k===k)return;p.dataset.k=k;
  const x=PIECES[k],nu=!!t.querySelector('input'),mur=`color-mix(in oklab,${x.c} 66%,#14283a)`;
- p.innerHTML=`<rect width="100%" height="100%" fill="${mur}"/>${MOTIFS[k]?`<rect width="100%" height="100%" fill="url(#m${MOTIFS[k]})"/>`:''}<svg y="100%" overflow="visible"><rect y="-13" width="100%" height="13" fill="${['cave','garage','box'].includes(k)?'#8d8a84':'#a87a52'}"/><rect y="-16" width="100%" height="4" fill="#fff" opacity=".55"/></svg>`+(nu?'':`<svg x="100%" y="100%" overflow="visible"><g transform="translate(-58 -8) scale(.92)">${fx(x.m)}<g class="lum"><path d="M-8-74H8L52 0h-104z" fill="url(#gcone)" opacity=".62"/><circle cy="-73" r="30" fill="url(#ghalo)"/></g><path d="M0-130v50" stroke="${ENCRE}" stroke-width="1.500"/><path d="M-12-72q0-12 12-12t12 12z" fill="#f4c343"/></g></svg>`)}
-let pile=[];const RENDU={pChez:()=>chez(),pCompte:()=>compte(),pInst:()=>installer(),pSauve:()=>sauvegarde(),pVoir:()=>voir(),pInv:()=>inventaire(),pCartons:()=>cartons()};
+ p.innerHTML=`<rect width="100%" height="100%" fill="${mur}"/>${MOTIFS[genre(k)]?`<rect width="100%" height="100%" fill="url(#m${MOTIFS[genre(k)]})"/>`:''}<svg y="100%" overflow="visible"><rect y="-13" width="100%" height="13" fill="${['cave','garage','box'].includes(genre(k))?'#8d8a84':'#a87a52'}"/><rect y="-16" width="100%" height="4" fill="#fff" opacity=".55"/></svg>`+(nu?'':`<svg x="100%" y="100%" overflow="visible"><g transform="translate(-58 -8) scale(.92)">${fx(x.m)}<g class="lum"><path d="M-8-74H8L52 0h-104z" fill="url(#gcone)" opacity=".62"/><circle cy="-73" r="30" fill="url(#ghalo)"/></g><path d="M0-130v50" stroke="${ENCRE}" stroke-width="1.500"/><path d="M-12-72q0-12 12-12t12 12z" fill="#f4c343"/></g></svg>`)}
+let pile=[];const RENDU={pChez:()=>chez(),pCompte:()=>compte(),pInst:()=>installer(),pSauve:()=>sauvegarde(),pVoir:()=>voir(),pInv:()=>inventaire(),pCartons:()=>cartons(),pLieu:()=>formeLieu()};
 const flou=()=>document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
 const montrePage=()=>document.querySelectorAll('.page').forEach(p=>p.classList.toggle('vue',p.id===pile[pile.length-1]));
 const page=id=>{flou();if(DECOR[id])papier(id,id==='pRange'&&B.piece||DECOR[id]);if(RENDU[id])RENDU[id]();pile=pile.filter(p=>p!==id).concat(id);montrePage()};
@@ -604,12 +645,12 @@ const GROS=/^(escabeau|echelle|perceuse|visseuse|scie|valises?|duvets?|tente|sap
 let E=null;
 const cleP=(k,l)=>k+'|'+plat(l);
 function pistes(nom,theme,o){const gros=mots(nom).some(x=>GROS.test(x)),m=new Map(),pose=(k,l,p,dit)=>{if(!l||!S.pieces.includes(k)||gros&&p<1.4&&PETIT.test(plat(l).replace(/[^a-z0-9]+/g,' ')))return;const c=cleP(k,l),x=m.get(c);if(!x)m.set(c,{k,l,p,dit});else{x.p=Math.max(x.p,p)+(dit?.15:0);x.dit=x.dit||dit}};
- const T=theme?THEMES[theme].l:[];T.forEach(([k,l],i)=>pose(k,l,1-i*.065));
+ const T=theme?THEMES[theme].l:[];T.forEach(([k,l],i)=>estAilleurs(k)?pose(k,l,1-i*.065):LOGIS().forEach(m=>pose(cle(k,m),l,1-i*.065-(m===logis()?0:.5))));/* on finit un logement avant de passer à l'autre */
  /* ce que la personne range déjà : le même genre d'objet compte beaucoup, le reste un peu */
  for(const x of S.objets){if(x===o||x.secret||x.carton||!x.precis)continue;pose(x.piece,x.precis,theme&&deviner(x.nom).theme===theme?1.1:.42,`Tu y ranges déjà : ${x.nom}`)}
- if(o&&o.avant)for(const k of S.pieces)if(o.avant.startsWith(PIECES[k].n+' · '))pose(k,o.avant.slice(PIECES[k].n.length+3),1.4,'Il y était avant');
+ if(o&&o.avant)for(const k of S.pieces)if(o.avant.startsWith(np(k)+' · '))pose(k,o.avant.slice(np(k).length+3),1.4,'Il y était avant');
  const base={cuisine:.34,entree:.33,chambre:.32,salon:.31,bureau:.3,sdb:.24,garage:.22,cave:.21,voiture:.2,enfant:.19,buanderie:.18,grenier:.17,parents:.12,box:.11};
- for(const k of S.pieces)PIECES[k].p.forEach((l,i)=>pose(k,l,base[k]-i*.04));
+ for(const k of S.pieces)PIECES[k].p.forEach((l,i)=>pose(k,l,base[racine(k)]-i*.04-(estAilleurs(k)||chezQui(k)===logis()?0:.2)));
  if(o&&!o.carton)m.delete(cleP(o.piece,o.precis||''));return[...m.values()].sort((a,b)=>b.p-a.p)}
 function enqueter(nom,id){const o=id&&S.objets.find(x=>x.id===id);if(o)nom=o.nom;const d=deviner(nom),l=pistes(nom,d.theme,o);
  E={nom,id:id||null,illu:o?o.illu:d.illu,l,faits:0,lot:4,i:l[0]||null};focus=null;jeton++;fermerPages();svg.classList.add('zoom','enq');montrer(true);$('feuille').classList.add('petite');$('feuille').innerHTML='';
@@ -618,10 +659,10 @@ const reste=k=>E.l.filter(x=>!x.vu&&(!k||x.k===k));
 function eclairer(){const r=reste(),max=r.length?r[0].p:1,rang_=[...new Set(r.map(x=>x.k))];
  svg.querySelectorAll('.piece').forEach(g=>{const k=g.dataset.p,m=reste(k)[0],actuel=E.i&&E.i.k===k,f=actuel?1:m&&(m.p>.35||E.faits>=8)?Math.max(.12,.62*Math.min(1,m.p/max)-.05*rang_.indexOf(k)):0;g.classList.toggle('on',f>0);g.classList.remove('noir','clic');g.classList.toggle('sel',!!actuel);g.style.setProperty('--f',f.toFixed(2))})}
 function question(){const q=E.i;if(!q||E.faits>=E.lot)return bilan();
- $('feuille').innerHTML=`<div class="corps"><div class="hautE"><span class="quand"><span class="portes" role="img" aria-label="Endroit ${E.faits%4+1} sur 4">${[0,1,2,3].map(i=>`<i class="${i<E.faits-E.lot+4?'vu':i===E.faits-E.lot+4?'la':''}"></i>`).join('')}</span>${esc(E.nom[0].toUpperCase()+E.nom.slice(1))}</span><button id="bPerdu">Vraiment perdu ?</button></div><h2 style="font-size:27px">${esc(q.l)} ?</h2><p class="ou" style="margin:5px 0 0;font-size:17px">${esc(PIECES[q.k].d[0].toUpperCase()+PIECES[q.k].d.slice(1))}</p><p class="quand">${esc(q.dit||(estAilleurs(q.k)?'On regarde aussi hors de la maison.':'Touche une autre pièce pour y chercher d\'abord.'))}</p></div><div class="pied"><button class="plein l" id="bPasLa">Pas là</button><button class="plein j" id="bTrouve">Trouvé !</button></div>`;
- const c=+estAilleurs(q.k);if(c!==cote){cote=c;boutonsCote()}aller();eclairer();poser(q.k,[{illu:E.illu}])}
+ $('feuille').innerHTML=`<div class="corps"><div class="hautE"><span class="quand"><span class="portes" role="img" aria-label="Endroit ${E.faits%4+1} sur 4">${[0,1,2,3].map(i=>`<i class="${i<E.faits-E.lot+4?'vu':i===E.faits-E.lot+4?'la':''}"></i>`).join('')}</span>${esc(E.nom[0].toUpperCase()+E.nom.slice(1))}</span><button id="bPerdu">Vraiment perdu ?</button></div><h2 style="font-size:27px">${esc(q.l)} ?</h2><p class="ou" style="margin:5px 0 0;font-size:17px">${esc(dd(q.k)[0].toUpperCase()+dd(q.k).slice(1))}</p><p class="quand">${esc(q.dit||(estAilleurs(q.k)?'On regarde aussi hors de la maison.':'Touche une autre pièce pour y chercher d\'abord.'))}</p></div><div class="pied"><button class="plein l" id="bPasLa">Pas là</button><button class="plein j" id="bTrouve">Trouvé !</button></div>`;
+ montrerLogis(q.k);const c=+estAilleurs(q.k);if(c!==cote){cote=c;boutonsCote()}aller();eclairer();poser(q.k,[{illu:E.illu}])}
 function pasLa(){E.i.vu=true;E.faits++;const k=E.i.k;/* une pièce choisie du doigt est vérifiée jusqu'au bout */E.i=(E.libre===k&&reste(k)[0])||reste()[0]||null;if(E.libre&&(!E.i||E.i.k!==k))E.libre=null;question()}
-function allerPiece(k){const x=reste(k)[0];if(!x)return mot(`Tu as déjà tout vérifié ${PIECES[k].d}`);E.i=x;E.libre=k;question()}
+function allerPiece(k){const x=reste(k)[0];if(!x)return mot(`Tu as déjà tout vérifié ${dd(k)}`);E.i=x;E.libre=k;question()}
 function bilan(){const encore_=reste().length;E.pause=E.i;E.i=null;eclairer();poser(null);$('feuille').innerHTML=`<div class="corps"><div class="hautE"><span class="quand">${E.faits} endroit${E.faits>1?'s':''} vérifié${E.faits>1?'s':''}</span><button id="bAilleurs">Trouvé ailleurs</button></div><h2 style="font-size:27px">Toujours rien ?</h2><p class="quand" style="font-size:16px">${encore_?'On peut encore chercher, ou voir tout de suite quoi faire s\'il est vraiment perdu.':'On a fait le tour de la maison. Voyons quoi faire maintenant.'}</p></div><div class="pied">${encore_?'<button class="plein l" id="bEncore">Chercher encore</button>':'<button class="plein l" id="bArrete">Arrêter</button>'}<button class="plein j" id="bPerdu">Que faire ?</button></div>`;aller()}
 /* vraiment perdu : les solutions sont sur la page perdu/<objet>/, juste sous la maison quand on y est déjà */
 const PAGES_PERDU=[['carte-vitale',/^vitale$/],['carte-identite',/^identite$/],['permis-de-conduire',/^permis$/],['carte-grise',/^grise$/],['passeport',/^passeports?$/],['cles',/^(cles?|clefs?|trousseau|badge)$/],['doudou',/^(doudou|peluches?)$/]];
@@ -630,9 +671,9 @@ function solutions(){const w=mots(E.nom),x=PAGES_PERDU.find(([,r])=>w.some(m=>r.
  window.top.location.href=new URL(la+'#solutions',location.href).href}
 function lucioles(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<16;i++){const e=document.createElement('i');e.className='luciole';const a=Math.random()*6.3;e.style.cssText=`left:${50+Math.cos(a)*14}%;top:${32+Math.sin(a)*8}%;--dx:${Math.cos(a)*170|0}px;--dy:${(Math.sin(a)*110|0)-70}px;animation-delay:${900+Math.random()*500|0}ms`;$('tel').append(e);setTimeout(()=>e.remove(),3600)}}
 function trouveIci(){const q=E.i,id=E.id;let o=S.objets.find(x=>x.id===id);const avant=o&&structuredClone(o);
- if(o){o.avant=cartonDe(o)?PIECES[o.piece].n:ou(o);Object.assign(o,{piece:q.k,precis:q.l,date:Date.now(),photo:null,marque:null});['sorti','pret','carton','par'].forEach(k=>delete o[k])}
+ if(o){o.avant=cartonDe(o)?np(o.piece):ou(o);Object.assign(o,{piece:q.k,precis:q.l,date:Date.now(),photo:null,marque:null});['sorti','pret','carton','par'].forEach(k=>delete o[k])}
  else{const n=E.nom[0].toUpperCase()+E.nom.slice(1);o={id:'o'+Date.now(),nom:n,piece:q.k,precis:q.l,photo:null,marque:null,facture:null,illu:E.illu,mots:'',secret:false,important:false,valeur:null,date:Date.now()};S.objets.push(o);
-  if(!LISTE.concat([['',S.perso]]).some(c=>c[1].some(m=>plat(m[0])===plat(n))))S.perso.unshift([n,E.illu,q.k,''])}
+  if(!LISTE.concat([['',S.perso]]).some(c=>c[1].some(m=>plat(m[0])===plat(n))))S.perso.unshift([n,E.illu,racine(q.k),''])}
  const n=E.faits+1,ok=garder();quitterEnquete();dessiner();if(ok&&!avant&&S.objets.length<4&&!S.masques.includes('trois')&&proposerTrois(o))return;ouvrirObjet(o.id);if(ok)lucioles();mot(!ok?'Mémoire du téléphone pleine, pas enregistré':n<2?'Trouvé du premier coup, et c\'est noté':'Trouvé, et c\'est noté pour la prochaine fois',avant&&ok?'Annuler':null,avant&&(()=>{const i=S.objets.findIndex(x=>x.id===id);if(i<0)return;S.objets[i]=avant;garder();dessiner();ouvrirObjet(id)}),4000)}
 function trouveAilleurs(){const e=E,o=S.objets.find(x=>x.id===e.id);rentrer();if(o)ranger(Object.assign({},o,{piece:null,precis:'',photo:null,marque:null}));else ranger({nom:e.nom[0].toUpperCase()+e.nom.slice(1),illu:e.illu,perso:true})}
 function quitterEnquete(){E=T=null;svg.classList.remove('enq');$('feuille').classList.remove('petite');svg.querySelectorAll('.piece').forEach(g=>{g.style.removeProperty('--f');g.classList.remove('sel')})}
@@ -650,7 +691,7 @@ function trois(){T.i++;if(T.faits>=3||T.i>=T.l.length)return finTrois();const n=
  $('feuille').innerHTML=`<div class="corps"><p class="quand" style="margin:0 0 6px">${T.faits+1} sur 3</p><h2 style="font-size:27px">${esc(n)}</h2><p class="ou" style="margin:5px 0 0;font-size:17px">C'est dans quelle pièce ?</p><p class="quand">Touche-la dans la maison.</p></div><div class="pied"><button class="plein l" id="bTroisStop">Terminer</button><button class="plein l" id="bTroisSuite">Autre chose</button></div>`;maisonTrois()}
 function rangerTrois(k){if(T.i<0||T.pause)return;const t=T,m=modele(t.l[t.i]);t.pause=true;S.objets.push({id:'o'+Date.now(),nom:m[0],piece:k,precis:'',photo:null,marque:null,facture:null,illu:m[1],mots:m[3]||'',secret:false,important:false,valeur:null,date:Date.now()});
  if(!garder()){rentrer();return mot('Mémoire du téléphone pleine, pas enregistré')}t.faits++;maisonTrois();svg.querySelector(`[data-p="${k}"]`).classList.add('sel');poser(k,[{illu:m[1]}]);
- $('feuille').querySelector('.ou').textContent=PIECES[k].d[0].toUpperCase()+PIECES[k].d.slice(1)+', c\'est noté';$('feuille').querySelector('.corps .quand:last-child').textContent='';
+ $('feuille').querySelector('.ou').textContent=dd(k)[0].toUpperCase()+dd(k).slice(1)+', c\'est noté';$('feuille').querySelector('.corps .quand:last-child').textContent='';
  setTimeout(()=>{if(T===t){t.pause=false;trois()}},900)}
 function finTrois(){if(!T.faits)return rentrer();T.i=-1;const n=T.faits,pose=!installee();
  $('feuille').innerHTML=`<div class="corps"><p class="quand" style="margin:0 0 6px">${n===1?'Une chose':n===2?'Deux choses':'Trois choses'} que tu ne chercheras plus</p><h2 style="font-size:25px">${pose?'Garde la maison sous la main':'La maison s\'en souvient'}</h2><p class="quand" style="font-size:16px">${pose?'Pose l\'appli sur ton écran d\'accueil. Le jour où tu cherches, elle est à une touche.':'Le jour où tu cherches, demande-lui.'}</p></div><div class="pied">${pose?'<button class="plein l" id="bTroisStop2">Plus tard</button><button class="plein j" id="bTroisInst">Ajouter</button>':'<button class="plein j" id="bTroisStop2">Voir la maison</button>'}</div>`;maisonTrois();bandeau()}
@@ -663,7 +704,7 @@ function ranger(b){B=Object.assign({nom:'',piece:null,precis:'',photo:null,marqu
  $('tRange').textContent=B.id?'Modifier':'Je range';$('fNom').value=B.nom;$('fPrecis').value=B.precis;$('plus').open=false;page('pRange');$('pRange').querySelector('.corps').scrollTop=0;zPhoto();mini();plus();pret();if(!B.nom)$('fNom').focus()}
 function dessins(){$('vig').innerHTML=img(B);$('dessins').innerHTML=B.perso&&!B.photo?`<div class="defil dessins">${Object.keys(ILLU).filter(k=>k!=='secret').map(k=>`<button data-illu="${k}" class="${k===B.illu?'ok':''}" aria-label="Dessin ${k}"><svg viewBox="0 0 80 80">${ill(k)}</svg></button>`).join('')}</div>`:''}
 /* une pièce sur un bouton : son dessin et son nom */
-const puceP=(k,a,ok)=>`<button class="lien ${ok?'ok':''}" ${a}="${k}"><span class="bulle">${piecette(k,1)}</span>${PIECES[k].n}</button>`;
+const puceP=(k,a,ok)=>`<button class="lien ${ok?'ok':''}" ${a}="${k}"><span class="bulle">${piecette(k,1)}</span>${esc(PIECES[k].n)}</button>`;
 const inter=(k,t,d)=>`<button class="lig" role="switch" aria-checked="${!!B[k]}" data-inter="${k}"><span><b>${t}</b><small>${d}</small></span><i class="inter"></i></button>`;
 function plus(){$('zPlus').innerHTML=inter('secret','Objet discret','Caché derrière ton code')+inter('important','Objet important','Tous les 3 mois, l\'appli te demande s\'il est toujours là')+
  `<div class="lig"><label class="t" for="fValeur"><b>Valeur</b><small>Pour l'inventaire</small></label><input class="champ" id="fValeur" inputmode="decimal" placeholder="€" value="${esc(B.valeur||'')}" autocomplete="off" style="width:104px;height:46px;background:var(--fond)"></div>
@@ -671,8 +712,9 @@ function plus(){$('zPlus').innerHTML=inter('secret','Objet discret','Caché derr
 function zPhoto(){$('zPhoto').innerHTML=B.photo?`<div class="cadrephoto" id="cp"><img src="${B.photo}" alt="Ta photo">${B.marque?'<i class="vis"></i>':''}<p>${B.marque?'Touche ailleurs pour déplacer le repère':'Touche l\'endroit exact'}</p><button class="rond" id="sansPhoto" aria-label="Retirer la photo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`:
  `<div class="prise"><label><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>Prendre une photo<input type="file" id="f1" accept="image/*" capture="environment"></label><label><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="m5 17 5-5 4 4 2-2 4 4"/></svg>Galerie<input type="file" id="f2" accept="image/*"></label></div>`;
  if(B.photo&&B.marque)placerMarque($('cp'),B);dessins()}
-function mini(){papier('pRange',B.piece||DECOR.pRange);const p=plan();$('mini').innerHTML=`<svg viewBox="-6 -4 372 ${p.bas+14}">${maison(p,1)}</svg>`;$('mini').querySelectorAll('.piece').forEach(g=>{const k=g.dataset.p===B.piece;g.classList.toggle('on',k);g.classList.toggle('sel',k);g.classList.toggle('clic',k)});
- $('lieux').innerHTML=LIEUX.filter(k=>S.pieces.includes(k)).map(k=>puceP(k,'data-lieu',k===B.piece)).join('');
+function mini(){papier('pRange',B.piece||DECOR.pRange);const m=B.piece&&!estAilleurs(B.piece)?B.logis=chezQui(B.piece):B.logis??logis(),p=plan(m);$('mini').style.setProperty('--facade',facadeDe(m));
+ $('logements').innerHTML=plusieurs()?LOGIS().map(x=>`<button class="lien ${x===m?'ok':''}" data-logis="${x}"><span class="bulle">${petiteMaison(x)}</span>${esc(nomM(x))}</button>`).join(''):'';$('mini').innerHTML=`<svg viewBox="-6 -4 372 ${p.bas+14}">${maison(p,1)}</svg>`;$('mini').querySelectorAll('.piece').forEach(g=>{const k=g.dataset.p===B.piece;g.classList.toggle('on',k);g.classList.toggle('sel',k);g.classList.toggle('clic',k)});
+ $('lieux').innerHTML=ailleursK().map(k=>puceP(k,'data-lieu',k===B.piece)).join('');
  $('puces').innerHTML=B.piece?PIECES[B.piece].p.map(t=>`<button class="etiq ${$('fPrecis').value===t?'ok':''}" data-puce="${esc(t)}">${esc(t)}</button>`).join(''):''}
 function pret(){const n=$('fNom').value.trim(),b=$('bOk');b.disabled=!n||!B.piece;b.textContent=!n?'Donne-lui un nom':!B.piece?'Choisis la pièce':B.id?'Enregistrer':'C\'est rangé'}
 async function reduire(f){const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const e=Math.min(1,900/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*e);c.height=Math.round(i.naturalHeight*e);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}catch(e){mot('Cette photo n\'a pas pu être lue')}finally{URL.revokeObjectURL(u)}}
@@ -681,8 +723,8 @@ const nombre=t=>{const n=parseFloat(String(t).replace(/[\s€]/g,'').replace(','
 function valider(){const n=$('fNom').value.trim(),pr=$('fPrecis').value.trim();if(!n||!B.piece)return;
  if(B.secret&&!S.code)return code('Ton code',c=>{S.code=c;valider()},true);
  const neuve=!S.objets.length;let o=S.objets.find(x=>x.id===B.id);
- if(o){const av=ou(o);if(o.piece!==B.piece||o.precis!==pr){o.avant=cartonDe(o)?PIECES[o.piece].n:av;o.date=Date.now();delete o.sorti;delete o.pret;delete o.carton;delete o.par}}else{o={id:'o'+Date.now(),date:Date.now()};S.objets.push(o);
-  if(!LISTE.concat([['',S.perso]]).some(c=>c[1].some(m=>plat(m[0])===plat(n))))S.perso.unshift([n,B.illu,B.piece,''])}
+ if(o){const av=ou(o);if(o.piece!==B.piece||o.precis!==pr){o.avant=cartonDe(o)?np(o.piece):av;o.date=Date.now();delete o.sorti;delete o.pret;delete o.carton;delete o.par}}else{o={id:'o'+Date.now(),date:Date.now()};S.objets.push(o);
+  if(!LISTE.concat([['',S.perso]]).some(c=>c[1].some(m=>plat(m[0])===plat(n))))S.perso.unshift([n,B.illu,racine(B.piece),''])}
  Object.assign(o,{nom:n,piece:B.piece,precis:pr,photo:B.photo,marque:B.marque,illu:B.illu,mots:B.mots,secret:B.secret,important:B.important,valeur:nombre($('fValeur').value),facture:B.facture});if(o.secret)devoiler();
  const ok=garder();focus=null;pile=[];dessiner();ouvrirObjet(o.id);if(ok&&neuve)lucioles();mot(!ok?'Mémoire du téléphone pleine, pas enregistré':B.id?'C\'est noté':'C\'est rangé, tu peux oublier');
  if(neuve&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
@@ -703,19 +745,19 @@ async function fichier(nom,texte,type){const f=new File([texte],nom,{type});
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nom;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true}
 const jour=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 function inventaire(){const l=chiffres(),h=S.objets.filter(o=>o.valeur&&cache(o)).length,sv=S.objets.filter(o=>!o.valeur&&!cache(o)).length;
- $('inv').innerHTML=`<div class="recu"><p class="total">${euro(somme(l))}</p><hr><p class="vide" style="margin-top:10px">${l.length} objet${l.length>1?'s':''} avec une valeur${sv?`, ${sv} sans valeur notée`:''}</p></div>${l.map(o=>`<button class="rang" data-o="${o.id}"><span class="vig">${img(o)}</span><span style="flex:1"><b>${esc(o.nom)}</b><small>${esc(PIECES[o.piece].n)}, ${o.facture?'facture en photo':'sans facture'}</small></span><span class="somme">${euro(o.valeur)}</span></button>`).join('')}${h?`<button class="rang" data-devoile>${vigSecret()}<span style="flex:1"><b>${h} objet${h>1?'s discrets':' discret'} non compté${h>1?'s':''}</b><small>Avec ton code</small></span></button>`:''}`;
+ $('inv').innerHTML=`<div class="recu"><p class="total">${euro(somme(l))}</p><hr><p class="vide" style="margin-top:10px">${l.length} objet${l.length>1?'s':''} avec une valeur${sv?`, ${sv} sans valeur notée`:''}</p></div>${l.map(o=>`<button class="rang" data-o="${o.id}"><span class="vig">${img(o)}</span><span style="flex:1"><b>${esc(o.nom)}</b><small>${esc(np(o.piece))}, ${o.facture?'facture en photo':'sans facture'}</small></span><span class="somme">${euro(o.valeur)}</span></button>`).join('')}${h?`<button class="rang" data-devoile>${vigSecret()}<span style="flex:1"><b>${h} objet${h>1?'s discrets':' discret'} non compté${h>1?'s':''}</b><small>Avec ton code</small></span></button>`:''}`;
  $('invPied').innerHTML=l.length?`<button class="plein l" id="bCopie">Copier</button><button class="plein j" id="bTele">Télécharger</button>`:''}
-const tableau=sep=>[['Objet','Lieu','Endroit','Valeur','Facture','Rangé le']].concat(chiffres().map(o=>[o.nom,PIECES[o.piece].n,o.precis,String(o.valeur).replace('.',','),o.facture?'oui':'non',new Date(o.date).toLocaleDateString('fr-FR')])).map(l=>l.map(c=>{c=String(c||'');if(/^[=+@-]/.test(c))c="'"+c;return sep===';'?'"'+c.replace(/"/g,'""')+'"':c}).join(sep)).join('\n');
+const tableau=sep=>[['Objet','Lieu','Endroit','Valeur','Facture','Rangé le']].concat(chiffres().map(o=>[o.nom,np(o.piece),o.precis,String(o.valeur).replace('.',','),o.facture?'oui':'non',new Date(o.date).toLocaleDateString('fr-FR')])).map(l=>l.map(c=>{c=String(c||'');if(/^[=+@-]/.test(c))c="'"+c;return sep===';'?'"'+c.replace(/"/g,'""')+'"':c}).join(sep)).join('\n');
 let K=null;/* carton en cours d'édition */
 const contenu=c=>S.objets.filter(o=>o.carton===c.id),nomC=o=>cache(o)?'Objet discret':o.nom;
 const COCHE='<i class="coche"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i>';
 function cartons(){if(K)return editer();$('tCartons').textContent='Je déménage';
- $('cartons').innerHTML=(S.cartons.length?'':scenette(CARTONV)+'<p class="vide" style="font-size:17px">Mets tes objets dans des cartons numérotés, avec la pièce où ils vont. Tu les retrouves en cherchant, même le soir de l\'arrivée.</p>')+S.cartons.map(c=>`<article class="carton"><h3>Carton ${c.n}<small>${pour(c.piece)}</small></h3><div><p>${contenu(c).map(o=>esc(nomC(o))).join(', ')||'Vide'}</p><span class="puces" style="margin:0"><button class="lien" data-deballe="${c.id}">Déballé</button><button class="lien" data-carton="${c.id}">Modifier</button></span></div></article>`).join('')+feuillet('cartons');
+ $('cartons').innerHTML=(S.cartons.length?'':scenette(CARTONV)+'<p class="vide" style="font-size:17px">Mets tes objets dans des cartons numérotés, avec la pièce où ils vont. Tu les retrouves en cherchant, même le soir de l\'arrivée.</p>')+S.cartons.map(c=>`<article class="carton"><h3>Carton ${c.n}<small>${pour(c.piece)}</small></h3><div><p>${contenu(c).map(o=>esc(nomC(o))).join(', ')||'Vide'}</p><span class="puces" style="margin:0"><button class="lien" data-deballe="${c.id}">Déballé</button><button class="lien" data-carton="${c.id}">Modifier</button></span></div></article>`).join('')+(plusieurs()?'':`<button class="rang" data-creer="maison"><span class="vig">${petiteMaison('',1)}</span><span style="flex:1"><b>Ajouter la nouvelle maison</b><small>Garde les deux le temps du déménagement</small></span></button>`)+feuillet('cartons');
  $('cartonsPied').innerHTML='<button class="plein j" data-carton="">Préparer un carton</button>'}
 function editer(){$('tCartons').textContent='Carton '+K.n;const l=S.objets.filter(o=>!o.sorti&&(!o.carton||o.carton===K.id));
- $('cartons').innerHTML=`<span class="lab">Où va-t-il ?</span><div class="puces" style="margin:0">${S.pieces.map(k=>puceP(k,'data-arrivee',k===K.piece)).join('')}</div><span class="lab">Dedans</span><div class="bloc">${l.map(o=>`<button class="lig" role="checkbox" aria-checked="${K.objs.includes(o.id)}" data-dedans="${o.id}"><span><b>${esc(nomC(o))}</b><small>${PIECES[o.piece].n}</small></span>${COCHE}</button>`).join('')||'<p class="vide" style="padding:14px 0 1px">Aucun objet à emballer.</p>'}</div>${K.neuf?'':`<button class="lien r" style="margin-top:14px" data-defaire="${K.id}">${ic('bin')}Annuler ce carton</button>`}`;piedCarton()}
+ $('cartons').innerHTML=`<span class="lab">Où va-t-il ?</span><div class="puces" style="margin:0">${plusieurs()?LOGIS().map(m=>`</div><span class="lab petit">${esc(nomM(m))}</span><div class="puces arr" style="margin:0">`+S.pieces.filter(k=>!estAilleurs(k)&&chezQui(k)===m).map(k=>puceP(k,'data-arrivee',k===K.piece)).join('')).join('')+(ailleursK().length?'</div><span class="lab petit">Ailleurs</span><div class="puces arr" style="margin:0">'+ailleursK().map(k=>puceP(k,'data-arrivee',k===K.piece)).join(''):''):S.pieces.map(k=>puceP(k,'data-arrivee',k===K.piece)).join('')}</div><span class="lab">Dedans</span><div class="bloc">${l.map(o=>`<button class="lig" role="checkbox" aria-checked="${K.objs.includes(o.id)}" data-dedans="${o.id}"><span><b>${esc(nomC(o))}</b><small>${esc(np(o.piece))}</small></span>${COCHE}</button>`).join('')||'<p class="vide" style="padding:14px 0 1px">Aucun objet à emballer.</p>'}</div>${K.neuf?'':`<button class="lien r" style="margin-top:14px" data-defaire="${K.id}">${ic('bin')}Annuler ce carton</button>`}`;piedCarton()}
 const piedCarton=()=>{const ok=K.piece&&K.objs.length;$('cartonsPied').innerHTML=`<button class="plein j" id="bCarton" ${ok?'':'disabled'}>${!K.piece?'Choisis la pièce d\'arrivée':!K.objs.length?'Coche ce que tu y mets':'Fermer le carton'}</button>`};
-const annulable=(t,f)=>{const av=JSON.stringify(S);f();garder();dessiner();mot(t,'Annuler',()=>{S=JSON.parse(av);garder();dessiner();const h=pile[pile.length-1];if(RENDU[h])RENDU[h]()})};
+const annulable=(t,f)=>{const av=JSON.stringify(S);f();garder();dessiner();mot(t,'Annuler',()=>{S=JSON.parse(av);garder();ciel();dessiner();const h=pile[pile.length-1];if(RENDU[h])RENDU[h]()})};
 /* ---- chez toi : la maison vue de dehors, une fenêtre par pièce, puis les réglages ---- */
 let amenage=false;/* le petit panneau « nom et façade » est ouvert */
 const saison=(d=new Date())=>['hiver','printemps','ete','automne'][Math.floor((d.getMonth()+1)%12/3)],fetes=(d=new Date())=>d.getMonth()===11||d.getMonth()===0&&d.getDate()<7;
@@ -723,7 +765,7 @@ const saison=(d=new Date())=>['hiver','printemps','ete','automne'][Math.floor((d
 function fenetre(k,x,y,w,h){const on=dans(k).length>0,s=saison(),l=x-w/2,c=PIECES[k].c,fl={hiver:['#f4f7f5','#b8402f'],printemps:['#f3a7b5','#f7dc6f'],ete:['#d8432f','#f08a5d'],automne:['#e08a2c','#b5502a']}[s];
  let j=`<rect x="${l-3}" y="${y+h+1}" width="${w+6}" height="5" rx="1.500" fill="#6b4a3a"/>`;for(let i=0;i<w/5;i++)j+=`<circle cx="${l+i*5+1.5}" cy="${y+h-i%2}" r="2.800" fill="#4f8a5a"/><circle cx="${l+i*5+1.5}" cy="${y+h-1.5-i%2}" r="1.500" fill="${fl[i%2]}"/>`;
  return`<g class="fen ${on?'on':''}" data-f="${k}"><circle class="lueur" cx="${x}" cy="${y+h/2}" r="${w*1.05}"/><rect class="clair" x="${l-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="2"/><rect class="vitre" x="${l}" y="${y}" width="${w}" height="${h}"/><path d="M${l} ${y}h${w*.3}q-1 ${h*.6}-${w*.3} ${h*.85}zM${l+w} ${y}h${-w*.3}q1 ${h*.6} ${w*.3} ${h*.85}z" fill="${c}" opacity=".85"/><path d="M${x} ${y}v${h}M${l} ${y+h*.42}h${w}" stroke="#fff" stroke-width="1.800" opacity=".9"/><g class="jour">${j}</g></g>`}
-function devant(){const on=k=>S.pieces.includes(k),lit=k=>dans(k).length>0,s=saison(),noel=fetes(),haut=['chambre','sdb','bureau','enfant'].filter(on),annexe=on('garage')||on('buanderie'),fen=(k,c,d)=>`<g class="fen ${lit(k)?'on':''}" data-f="${k}">${d}</g>`;
+function devant(){const M0=logis(),kk=b=>estAilleurs(b)?b:cle(b,M0),on=k=>S.pieces.includes(kk(k)),lit=k=>dans(kk(k)).length>0,s=saison(),noel=fetes(),haut=['chambre','sdb','bureau','enfant'].filter(on),annexe=on('garage')||on('buanderie'),fen=(k,c,d)=>`<g class="fen ${lit(k)?'on':''}" data-f="${k}">${d}</g>`;
  let e='';for(let i=0;i<34;i++)e+=`<circle cx="${Math.abs(Math.sin(i*12.9898)*43758.5)%392}" cy="${Math.abs(Math.sin(i*78.233)*12543.1)%120-45}" r="${.8+i%3*.4}" fill="#fff"/>`;
  /* fond : ciel, collines, « chez les parents » et le box au loin */
  let o=`<g style="opacity:var(--etoiles)">${e}</g><g transform="translate(20 84)"><g style="transform:translate(var(--sx),var(--sy));opacity:var(--so)"><circle r="42" fill="url(#ghalo)"/><circle r="15" style="fill:var(--soleil)"/></g><g style="transform:translate(var(--lx),var(--ly));opacity:var(--lo)"><circle r="34" fill="url(#ghalo)" opacity=".7"/><circle r="14" fill="#fdf0c8"/><circle cx="-5" cy="-3" r="3" fill="#e8d7a4"/><circle cx="4" cy="5" r="2.200" fill="#e8d7a4"/></g></g>
@@ -741,8 +783,8 @@ function devant(){const on=k=>S.pieces.includes(k),lit=k=>dans(k).length>0,s=sai
  o+=`<path d="M106 200V92L196 32l90 60v108z" fill="var(--facade)"/><path d="M106 200V92L196 32l90 60v108z" fill="url(#mbrique)"/><path d="M106 143h180" stroke="#fff" stroke-width="2.500" opacity=".22"/><path d="M94 99L196 29l102 70" fill="none" stroke="var(--toit)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M94 103L196 33l102 70" fill="none" stroke="var(--toit2)" stroke-width="4" stroke-dasharray="9 2.500"/>`;
  if(s==='hiver')o+=`<path class="clair" d="M88 96L196 21l108 75q-3 6-9 3-5 1-8-4-5 1-9-6-6 1-9-6-6 0-9-6L196 35l-62 42q-4 7-9 6-3 6-9 6-3 6-8 6-5 7-10 3-7 3-10-2z"/>${annexe?'<path class="clair" d="M283 141q0-6 6-6h80q6 0 6 6-4 4-9 1-6 4-12 0-7 4-14 0-8 3-14 0-7 4-13 0-8 4-15 0-7 3-15-1z"/>':''}`;
  if(on('grenier'))o+=fen('grenier','',`<circle class="lueur" cx="196" cy="72" r="25"/><circle class="clair" cx="196" cy="72" r="14"/><circle class="vitre" cx="196" cy="72" r="11"/><path d="M196 61v22M185 72h22" stroke="#fff" stroke-width="1.800" opacity=".9"/>`);
- const pas=172/Math.max(1,haut.length);haut.forEach((k,i)=>o+=fenetre(k,110+pas*(i+.5),104,haut.length>3?24:28,24));
- if(on('cuisine'))o+=fenetre('cuisine',138,157,32,22);if(on('salon'))o+=fenetre('salon',250,157,40,22);
+ const pas=172/Math.max(1,haut.length);haut.forEach((k,i)=>o+=fenetre(kk(k),110+pas*(i+.5),104,haut.length>3?24:28,24));
+ if(on('cuisine'))o+=fenetre(kk('cuisine'),138,157,32,22);if(on('salon'))o+=fenetre(kk('salon'),250,157,40,22);
  /* la porte : l'imposte s'allume avec l'entrée */
  o+=fen('entree','',`<circle class="lueur" cx="196" cy="160" r="26"/><path class="clair" d="M178 200v-37q0-14 18-14t18 14v37z"/><path class="vitre" d="M182 162q1-9 14-9t14 9z"/>`)+`<g class="jour"><path d="M182 165h28v35h-28z" fill="#c9604c"/><path d="M186 169h8v11h-8zM198 169h8v11h-8zM186 184h8v12h-8zM198 184h8v12h-8z" fill="#9e402f"/><circle cx="206" cy="182" r="1.900" fill="#f4c343"/>${noel?'<circle cx="196" cy="175" r="7" fill="none" stroke="#3f7a5c" stroke-width="4.500"/><path d="M196 182l-4 5M196 182l4 5" stroke="#f4c343" stroke-width="2"/><circle cx="191" cy="172" r="1.300" fill="#f4c343"/><circle cx="201" cy="173" r="1.300" fill="#fff"/><circle cx="196" cy="168" r="1.300" fill="#f4c343"/>':''}</g>`;
  if(on('cave'))o+=fen('cave','',[128,264].map(x=>`<circle class="lueur" cx="${x}" cy="195" r="13"/><path class="clair" d="M${x-12} 200q0-10 12-10t12 10z"/><path class="vitre" d="M${x-9} 200q0-7 9-7t9 7z"/>`).join(''));
@@ -754,32 +796,61 @@ function devant(){const on=k=>S.pieces.includes(k),lit=k=>dans(k).length>0,s=sai
  if(on('voiture'))o+=fen('voiture','',`<g transform="translate(-4 -7)"><circle class="lueur" cx="82" cy="207" r="20"/><g class="jour"><path d="M8 212q-1-13 11-14l10-13q3-4 8-4h20q5 0 9 5l9 12q11 1 11 12v4H8z" fill="#cf5f49"/><path d="M27 198l7-10h10v10zM48 198v-10h8q3 0 5 3l5 7z" fill="#d9eef0"/><circle cx="24" cy="214" r="7.500" fill="#22292c"/><circle cx="24" cy="214" r="3" fill="#dfe3dc"/><circle cx="69" cy="214" r="7.500" fill="#22292c"/><circle cx="69" cy="214" r="3" fill="#dfe3dc"/></g><rect class="vitre" x="81" y="203" width="5" height="6" rx="2"/></g>`);
  o+=`<g class="jour" transform="translate(${annexe?'346 136':'312 211'})">${CHAT}${YEUX}</g>`;
  return`<svg viewBox="0 0 392 246" role="img" aria-label="Ta maison vue de dehors, ${eclairees().length} pièce${eclairees().length>1?'s':''} éclairée${eclairees().length>1?'s':''}">${o}</svg>`}
-const eclairees=()=>S.pieces.filter(k=>dans(k).length);
+const eclairees=()=>S.pieces.filter(k=>(estAilleurs(k)?!plusieurs():chezQui(k)===logis())&&dans(k).length);
+/* un logement en tout petit : sa façade, et ses fenêtres allumées s'il contient quelque chose */
+function petiteMaison(id,neuve){const c=neuve?'#8fa9ad':(logement(id).facade&&FACADES[logement(id).facade][1])||'#335a6d',v=!neuve&&S.pieces.some(k=>!estAilleurs(k)&&chezQui(k)===id&&dans(k).length)?'#ffd97a':'#cfe0e2';
+ return`<svg viewBox="0 0 80 80" preserveAspectRatio="xMidYMid meet" style="background:linear-gradient(#a9d5e0 80%,#7bb064 80%)" aria-hidden="true"><path d="M0 0h80v80H0z" fill="#a9d5e0"/><path d="M0 64h80v16H0z" fill="#7bb064"/><path d="M54 14h8v18h-8z" fill="#8a3f33"/><path d="M16 36h48v32H16z" fill="${c}"/><path d="M8 40 40 12l32 28z" fill="#c65f48"/><path d="M22 43h11v10H22zM47 43h11v10H47z" fill="${v}"/><path d="M34 50h12v18H34z" fill="#f3e2cb"/>${neuve?'<circle cx="60" cy="60" r="15" fill="#f4c343"/><path d="M60 52v16M52 60h16" stroke="#12323c" stroke-width="4" stroke-linecap="round"/>':''}</svg>`}
 /* une pièce en petit : ses murs, ses meubles, sa lampe */
-function piecette(k,net){const p=PIECES[k],n=net||dans(k).length;return`<svg viewBox="-58 -72 116 83" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-80-80H80V20H-80z" fill="${p.c}"/>${MOTIFS[k]?`<path d="M-80-80H80V20H-80z" fill="url(#m${MOTIFS[k]})"/>`:''}<path d="M-80-6H80v26H-80z" fill="${['sdb','cuisine','buanderie'].includes(k)?'#d9d2c0':['cave','garage','box'].includes(k)?'#8d8a84':'#a87a52'}"/>${fx(p.m)}${n?'':'<path class="vignuit" d="M-80-80H80V20H-80z"/>'}${n?'<path class="vigcone" d="M-8-59H8L40 12h-80z"/><circle cy="-58" r="26" fill="url(#ghalo)"/>':''}<path d="M0-80v14" stroke="${ENCRE}" stroke-width="1.500"/><path d="M-11-58q0-11 11-11t11 11z" fill="${n?'#f4c343':'#8fa1a5'}"/></svg>`}
+function piecette(k,net){const p=PIECES[k],n=net||dans(k).length;return`<svg viewBox="-58 -72 116 83" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-80-80H80V20H-80z" fill="${p.c}"/>${MOTIFS[genre(k)]?`<path d="M-80-80H80V20H-80z" fill="url(#m${MOTIFS[genre(k)]})"/>`:''}<path d="M-80-6H80v26H-80z" fill="${['sdb','cuisine','buanderie'].includes(genre(k))?'#d9d2c0':['cave','garage','box'].includes(genre(k))?'#8d8a84':'#a87a52'}"/>${fx(p.m)}${n?'':'<path class="vignuit" d="M-80-80H80V20H-80z"/>'}${n?'<path class="vigcone" d="M-8-59H8L40 12h-80z"/><circle cy="-58" r="26" fill="url(#ghalo)"/>':''}<path d="M0-80v14" stroke="${ENCRE}" stroke-width="1.500"/><path d="M-11-58q0-11 11-11t11 11z" fill="${n?'#f4c343':'#8fa1a5'}"/></svg>`}
 /* un objet rangé depuis longtemps, un autre chaque jour */
 function souvenir(){const l=S.objets.filter(o=>!cache(o)&&!o.sorti&&!cartonDe(o)&&Date.now()-o.date>6048e5).sort((a,b)=>a.date-b.date);if(!l.length||S.objets.length<3)return'';const o=l[Math.floor(Date.now()/864e5)%Math.min(6,l.length)];
- return`<span class="lab">Tu t'en souviens ?</span><button class="rang" data-o="${o.id}" style="margin:0"><span class="vig">${img(o)}</span><span style="flex:1"><b>${esc(o.nom)}</b><small>${PIECES[o.piece].n}, ${quand(o.date)}</small></span></button>`}
+ return`<span class="lab">Tu t'en souviens ?</span><button class="rang" data-o="${o.id}" style="margin:0"><span class="vig">${img(o)}</span><span style="flex:1"><b>${esc(o.nom)}</b><small>${esc(np(o.piece))}, ${quand(o.date)}</small></span></button>`}
 const COFFRE=F('#7888b3','<path d="M0 62h80v18H0z" fill="#56658f"/><rect x="15" y="17" width="50" height="46" rx="6" fill="#24434e"/><rect x="21" y="23" width="38" height="34" rx="3" fill="#2f7a87"/><circle cx="40" cy="40" r="10" fill="none" stroke="#f4c343" stroke-width="4"/><path d="M40 26v8M40 46v8M26 40h8M46 40h8" stroke="#f4c343" stroke-width="3.500"/>');
 /* une fenêtre sur le jour, la nuit, ou les deux */
 const VUE=m=>{const j='<path d="M0 0h90v60H0z" fill="#8ccbe4"/><circle cx="26" cy="20" r="9" fill="#ffd84f"/><path d="M0 60V44q24-14 48-4t42-4v24z" fill="#7bb064"/>',n='<path d="M0 0h90v60H0z" fill="#14304a"/><circle cx="66" cy="19" r="8" fill="#fdf0c8"/><path d="M52 10h2v2h-2zM80 32h2v2h-2zM57 30h2v2h-2zM20 14h2v2h-2zM34 26h2v2h-2z" fill="#fff"/><path d="M0 60V44q24-14 48-4t42-4v24z" fill="#1e4a4c"/>';
  return`<svg viewBox="0 0 90 60" aria-hidden="true">${m==='sombre'?n:j}${m==='auto'?`<svg x="45" width="45" height="60" viewBox="45 0 45 60">${n}</svg>`:''}<path d="M45 0v60M0 30h90" stroke="#fffdf8" stroke-width="3.500"/><path d="M0 0h90v60H0z" fill="none" stroke="#fffdf8" stroke-width="7"/></svg>`};
-function chez(){const l=chiffres(),n=S.objets.length,sortis=S.objets.filter(o=>o.sorti).length,ec=eclairees().length,h=new Date().getHours(),K0=Object.keys(PIECES),s=x=>x>1?'s':'';
- const tuile=k=>{const la=S.pieces.includes(k),n=dans(k).length;return`<button class="tuile" aria-pressed="${la}" data-piece="${k}" aria-label="${PIECES[k].n}${n?`, ${n} objet${s(n)}`:''}">${piecette(k)}${la?n?`<i>${n}</i>`:'':'<i>+</i>'}<span>${PIECES[k].n}</span></button>`};
+function chez(){const M=logement(),id=logis(),l=chiffres(),miens=S.objets.filter(o=>!plusieurs()||!estAilleurs(pl(o))&&chezQui(pl(o))===id),n=miens.length,sortis=miens.filter(o=>o.sorti).length,ec=eclairees().length,h=new Date().getHours(),K0=Object.keys(SOCLES),s=x=>x>1?'s':'';
+ const tuile=k=>{const la=S.pieces.includes(k),n=dans(k).length;return`<button class="tuile" aria-pressed="${la}" data-${chezQui(k)&&estAilleurs(k)?'editer':'piece'}="${k}" aria-label="${esc(PIECES[k].n)}${n?`, ${n} objet${s(n)}`:''}">${piecette(k)}${la?n?`<i>${n}</i>`:'':'<i>+</i>'}<span>${esc(PIECES[k].n)}</span></button>`},plusT=(q,t,i)=>`<button class="tuile" data-creer="${q}">${i}<i>+</i><span>${t}</span></button>`;
  const ligne=(a,d,t,p)=>`<button class="lig fl" ${a}><span class="vig" style="flex:none"><svg viewBox="0 0 80 80" aria-hidden="true">${d}</svg></span><span class="t"><b>${t}</b><small style="overflow-wrap:anywhere">${p}</small></span></button>`,carte=(p,mur,sol,d,t,x)=>`<button data-page="${p}"><svg viewBox="-26 6 132 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background:${mur}"><path d="M-90 ${d.includes('M0 60h80')?60:62}h260v42H-90z" fill="${sol}"/>${d}</svg><span><b>${t}</b><small>${x}</small></span></button>`;
- $('chez').innerHTML=`<div class="devant"><h2 id="nomMaison">${esc(S.nom||'Chez toi')}</h2><button class="rond" data-amenage aria-label="Changer le nom et la façade" aria-expanded="${amenage}"><svg viewBox="0 0 24 24">${I.edit}</svg></button>${devant()}</div>
- <div class="dedans">${amenage?`<div class="amenage"><label class="lab" for="fMaison">Le nom de ta maison</label><input class="champ" id="fMaison" value="${esc(S.nom||'')}" placeholder="Chez les Martin" maxlength="28" autocomplete="off" enterkeyhint="done"><span class="lab">Sa façade</span><div class="teintes">${Object.entries(FACADES).map(([k,[t,c]])=>`<button data-facade="${k}" aria-label="${t}" aria-pressed="${(S.facade||'canard')===k}" style="background:${c||'#335a6d'}"></button>`).join('')}</div><button class="plein" data-amenage>Terminé</button></div>`:''}
- <p class="salut">${h<6||h>21?'Bonne nuit':h<18?'Bonjour':'Bonsoir'}. ${n?`${n} objet${s(n)} noté${s(n)}${sortis?`, ${sortis===n?'tous sortis':`dont ${sortis} sorti${s(sortis)}`}`:''}.`:'Tout est encore éteint.'}</p>
+ const maisons=`<span class="lab">Tes maisons</span><div class="tuiles piecettes">${LOGIS().map(m=>{const c=S.objets.filter(o=>!estAilleurs(pl(o))&&chezQui(pl(o))===m).length;return`<button class="tuile" data-logement="${m}" aria-current="${m===id}" aria-label="${esc(nomM(m))}, ${c} objet${s(c)}">${petiteMaison(m)}${c?`<i>${c}</i>`:''}<span>${esc(nomM(m))}</span></button>`}).join('')}${S.maisons.length<5?plusT('maison','Ajouter',petiteMaison('',1)):''}</div>`;
+ $('chez').innerHTML=`<div class="devant"><h2 id="nomMaison">${esc(nomM(id))}</h2><button class="rond" data-amenage aria-label="Changer le nom et la façade" aria-expanded="${amenage}"><svg viewBox="0 0 24 24">${I.edit}</svg></button>${devant()}</div>
+ <div class="dedans">${amenage?`<div class="amenage"><label class="lab" for="fMaison">Le nom de ta maison</label><input class="champ" id="fMaison" value="${esc(M.nom||'')}" placeholder="Chez les Martin" maxlength="28" autocomplete="off" enterkeyhint="done"><span class="lab">Sa façade</span><div class="teintes">${Object.entries(FACADES).map(([k,[t,c]])=>`<button data-facade="${k}" aria-label="${t}" aria-pressed="${(M.facade||'canard')===k}" style="background:${c||'#335a6d'}"></button>`).join('')}</div><button class="plein" data-amenage>Terminé</button>${plusieurs()?`<button class="lien r" style="margin-top:10px" data-quitter>${ic('bin')}Supprimer cette maison</button>`:''}</div>`:''}
+ <p class="salut">${h<6||h>21?'Bonne nuit':h<18?'Bonjour':'Bonsoir'}. ${n?`${n} objet${s(n)} ${plusieurs()?'ici':`noté${s(n)}`}${sortis?`, ${sortis===n?'tous sortis':`dont ${sortis} sorti${s(sortis)}`}`:''}.`:'Tout est encore éteint.'}</p>
  <p class="vide">${!n?'Range un premier objet, sa fenêtre s\'allumera.':ec?`${ec} fenêtre${s(ec)} allumée${s(ec)}, une par pièce occupée.`:'Tes objets voyagent dans leurs cartons.'}</p>
- ${S.nom||amenage?'':`<button class="plein l" style="width:100%;margin-bottom:16px" data-amenage>${ic('edit')}Donner un nom à ta maison</button>`}
+ ${M.nom||amenage?'':`<button class="plein l" style="width:100%;margin-bottom:16px" data-amenage>${ic('edit')}Donner un nom à ta maison</button>`}
+ ${plusieurs()?maisons+'<div style="height:18px"></div>':''}
  <div class="duo">${carte('pInv','#24646f','#17505e',ill('ticket'),'Inventaire',l.length?`${l.length} objet${s(l.length)}, ${euro(somme(l))}`:'Valeurs et factures, pour l\'assurance')}${carte('pCartons','#b9d9d8','#8fb9b8',ill('boite'),'Je déménage',S.cartons.length?`${S.cartons.length} carton${s(S.cartons.length)} en route`:'Chaque carton, son contenu, sa pièce')}</div>
  ${souvenir()}
- <span class="lab">Tes pièces</span><div class="tuiles piecettes">${K0.filter(k=>!estAilleurs(k)).map(tuile).join('')}</div>
- <span class="lab">Ailleurs</span><div class="tuiles piecettes">${K0.filter(estAilleurs).map(tuile).join('')}</div>
+ ${plusieurs()?'':maisons}
+ <span class="lab">${plusieurs()?'Les pièces de '+esc(nomM(id)):'Tes pièces'}</span><div class="tuiles piecettes">${K0.filter(k=>!estAilleurs(k)).map(k=>tuile(cle(k,id))).join('')}</div>
+ <span class="lab">Ailleurs</span><div class="tuiles piecettes">${K0.filter(estAilleurs).concat(S.lieux.map(cleLieu)).map(tuile).join('')}${S.lieux.length<8?plusT('lieu','Créer un lieu','<svg viewBox="-58 -72 116 83" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-80-80H80V20H-80z" fill="#7f93b8"/><path d="M-26 0v-30L0-52l26 22V0z" fill="#fbfaf5"/><path d="M-34-26 0-56l34 30" fill="none" stroke="#c65f48" stroke-width="8"/><path d="M-7 0v-18H7V0z" fill="#f4c343"/></svg>'):''}</div>
  <span class="lab">Réglages</span><div class="bloc menu">${ligne('data-page="pCompte"',ill('clef'),moi?'Ton compte':'Me connecter',moi?esc(moi.email||''):lireC()?'Tu es déconnecté':'Tes objets sur tous tes appareils')}${ligne('data-page="pSauve"',COFFRE,'Sauvegarde','Dans un fichier que tu gardes')}${S.code?ligne('data-changecode',ill('secret'),'Code des objets discrets','Le changer'):''}${installee()?'':ligne('data-page="pInst"',ill('telephone'),'Installer l\'appli','Sur ton écran d\'accueil, même sans réseau')}</div>
  <span class="lab">Apparence</span><div class="vues">${['auto','clair','sombre'].map(m=>`<button data-mode="${m}" class="${S.mode===m?'ok':''}" aria-pressed="${S.mode===m}">${VUE(m)}${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
   <p class="note" style="margin-top:8px">En Auto, l'appli est claire le jour et sombre la nuit. Le décor suit toujours l'heure.</p><a class="hub" href="https://tiroirdeshabitudes.com/"><svg width="52" height="20" viewBox="0 0 52 20" aria-hidden="true"><path d="M0 0a20 20 0 0 1 20 20H0z" fill="#1f2a44"/><path d="M11 0a20 20 0 0 1 20 20H11z" fill="#3d5a45"/><path d="M22 0a20 20 0 0 1 20 20H22z" fill="#c9962f"/><path d="M32 0a20 20 0 0 1 20 20H32z" fill="#b98438"/></svg><span><b>Une appli du Tiroir des Habitudes</b><br><small>Découvrir les autres applis</small></span></a>
  <p class="note">${moi?'Tes objets sont sur ce téléphone et dans ton compte.':'Tout reste sur ce téléphone.'} Ni publicité, ni suivi. <a href="confidentialite.html" style="color:inherit">Confidentialité</a></p><p class="note" style="margin-top:6px">Version ${VERSION}</p><button class="lien r" style="margin-top:14px" data-raz>Tout effacer</button></div>`}
+/* ---- un autre logement, ou un lieu ailleurs ---- */
+let L0=null;/* ce qu'on est en train de créer ou de modifier */
+const MAISONV='<path d="M-24 0v-28L0-50l24 22V0z" fill="#335a6d"/><path d="M-32-24 0-54l32 30" fill="none" stroke="#c65f48" stroke-width="8"/><path d="M-6 0v-17H6V0z" fill="#f4c343"/>';
+function creer(quoi,l){L0=l?{...l,quoi}:{quoi,nom:'',type:'ami',facade:Object.keys(FACADES).find(f=>!LOGIS().some(m=>(logement(m).facade||'canard')===f))||'canard'};page('pLieu');$('lieu').scrollTop=0;if(!l)$('fLieu').focus()}
+function formeLieu(){const m=L0.quoi==='maison';$('tLieu').textContent=m?'Une autre maison':L0.id?'Modifier le lieu':'Un lieu ailleurs';
+ $('lieu').innerHTML=`${L0.id?'':scenette(MAISONV)}<label class="lab" for="fLieu">${m?'Comment l\'appelles-tu ?':'C\'est chez qui, ou c\'est où ?'}</label><input class="champ" id="fLieu" value="${esc(L0.nom)}" placeholder="${m?'Le nouvel appart':'Chez Léa'}" maxlength="${m?28:20}" autocomplete="off" enterkeyhint="done">
+ ${m?`<span class="lab">Sa façade</span><div class="teintes">${Object.entries(FACADES).map(([k,[t,c]])=>`<button data-teinte="${k}" aria-label="${t}" aria-pressed="${L0.facade===k}" style="background:${c||'#335a6d'}"></button>`).join('')}</div><p class="note">Elle commence avec les mêmes pièces que « ${esc(nomM(logis()))} ». Tu en ajoutes ou en retires ensuite, chaque maison garde les siennes.</p>`
+ :`<span class="lab">Ça ressemble à quoi ?</span><div class="puces" style="margin:0">${Object.entries(TYPES).map(([k,y])=>`<button class="lien ${L0.type===k?'ok':''}" data-type="${k}" aria-pressed="${L0.type===k}"><span class="bulle"><svg viewBox="-58 -72 116 83" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-80-80H80V20H-80z" fill="${y.c}"/>${y.m||SOCLES[y.g].m}</svg></span>${y.t}</button>`).join('')}</div>${L0.id?`<button class="lien r" style="margin-top:18px" data-otelieu>${ic('bin')}Supprimer ce lieu</button>`:''}`}`;
+ $('lieuPied').innerHTML=`<button class="plein j" id="bLieu">${L0.id?'Enregistrer':'Ajouter'}</button>`}
+function poserLieu(){const n=$('fLieu').value.trim().slice(0,L0.quoi==='maison'?28:20);if(!n){$('fLieu').focus();return mot('Donne-lui un nom')}
+ if(L0.quoi==='maison'){const id='m'+Date.now().toString(36),d=logis();S.maisons.push({id,nom:n,facade:L0.facade});S.pieces.push(...S.pieces.filter(k=>!estAilleurs(k)&&chezQui(k)===d).map(k=>cle(racine(k),id)));S.vue=id;cote=0;amenage=false;pile=['pChez','pLieu'];ciel()}
+ else if(L0.id){const l=S.lieux.find(x=>x.id===L0.id),a=cleLieu(l);Object.assign(l,{nom:n,type:L0.type});renommer(a,cleLieu(l))}
+ else{const l={id:'l'+Date.now().toString(36),nom:n,type:L0.type};S.lieux.push(l);S.pieces.push(cleLieu(l))}
+ const ok=garder();dessiner();reculer();mot(ok?L0.id?'C\'est noté':`« ${n} » est ajouté`:'Mémoire du téléphone pleine, pas enregistré');if(L0.quoi==='maison')$('chez').scrollTop=0}
+function renommer(a,b){if(a===b)return;S.pieces=[...new Set(S.pieces.map(k=>k===a?b:k))];for(const x of[...S.objets,...S.cartons])if(x.piece===a)x.piece=b}
+const dedans=f=>S.objets.filter(o=>f(pl(o))||f(o.piece)).length+S.cartons.filter(c=>f(c.piece)&&!contenu(c).length).length;
+function oterLieu(){const l=S.lieux.find(x=>x.id===L0.id),k=cleLieu(l),n=dedans(x=>x===k);if(n)return mot(`${l.nom} : ${n} objet${n>1?'s y sont rangés':' y est rangé'}`,'Voir',()=>{fermerPages();ouvrirPiece(k)});
+ annulable(`« ${l.nom} » est supprimé`,()=>{S.pieces=S.pieces.filter(x=>x!==k);S.lieux=S.lieux.filter(x=>x!==l)});reculer()}
+/* on rend un logement : il doit être vide. Si c'est celui d'origine, le suivant prend sa place. */
+function quitterMaison(){const id=logis(),t=nomM(id),la=k=>!estAilleurs(k)&&chezQui(k)===id,n=dedans(la);
+ if(n)return mot(`${n} objet${n>1?'s sont encore':' est encore'} dans « ${t} »`,'Voir',()=>{fermerPages();focus=null;cote=0;dessiner()});
+ amenage=false;annulable(`« ${t} » est supprimée`,()=>{S.pieces=S.pieces.filter(k=>!la(k));
+  if(id)S.maisons=S.maisons.filter(m=>m.id!==id);else{const m=S.maisons.shift();S.nom=m.nom;S.facade=m.facade;S.pieces.filter(k=>!estAilleurs(k)&&chezQui(k)===m.id).forEach(k=>renommer(k,racine(k)))}S.vue='';ciel()});ciel();chez();$('chez').scrollTop=0}
 /* ---- installation ---- */
 let invite=null;const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;if(pile[pile.length-1]==='pInst')installer()});addEventListener('appinstalled',()=>{invite=null;if(pile[pile.length-1]==='pInst')reculer();mot('Appli installée')});
@@ -805,6 +876,7 @@ couchant:['#53809a','#c79c98','#f6bd92','#a5838c','#75677b','#3f5868','#3d5a56',
 brune:['#1d3a5c','#5c5f86','#c08a8e','#51566f','#363f58','#1f3347','#24443f','#2b2b36','#2d5064','#1f3d4e','#743f3e','#573032','#2c343e','#3b3a5c','#8d7f9c',18,1,.56,.6,100,.6]};
 function soleil(d){const n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),r=Math.PI/180,B=2*Math.PI*(n-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),
  de=-23.44*Math.cos(2*Math.PI*(n+10)/365)*r,la=46.8*r,H=Math.acos((Math.sin(-.833*r)-Math.sin(la)*Math.sin(de))/(Math.cos(la)*Math.cos(de)))/r/15,m=12-2.5/15-eot/60-new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTimezoneOffset()/60;return{lever:m-H,coucher:m+H,midi:m}}
+const facadeDe=m=>{const f=logement(m).facade,c=f&&FACADES[f][1];return c?`color-mix(in oklab,color-mix(in oklab,var(--cadre) 12%,${c}),#0a1a26 calc(var(--voile)*60%))`:'var(--cadre)'};
 const rvb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function ciel(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,{lever:l,coucher:c,midi:m}=soleil(d),R=document.documentElement;
  const T=[[-4,'nuit'],[l-1.2,'nuit'],[l+.15,'aube'],[l+1.8,'matin'],[m,'midi'],[c-1.5,'dore'],[c-.05,'couchant'],[c+.7,'brune'],[c+1.7,'nuit'],[30,'nuit']];
@@ -815,7 +887,7 @@ function ciel(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,{lever:l,cou
  P0('--sx',250+95*Math.min(1.05,Math.max(-.05,f))+'px');P0('--sy',arc(f)+'px');P0('--so',Math.max(0,Math.min(1,Math.min(h-l+.4,c+.3-h)*3)).toFixed(2));P0('--lx',250+90*Math.min(1,Math.max(0,g))+'px');P0('--ly',(jour?18:arc(g))+'px');P0('--lo',jour?0:Math.min(1,Math.min(g,1-g)*12).toFixed(2));
  const bas=Math.max(0,1-Math.sin(Math.PI*Math.min(1,Math.max(0,f)))*1.6);P0('--soleil',`color-mix(in oklab,#f0803c ${Math.round(bas*100)}%,#ffd84f)`);P0('--vitre',jour?'#cfe3e6':'#33485a');
  const cc=rvb(a[0]).map((v,q)=>mix(v,rvb(b[0])[q])/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);P0('--titre',.2126*cc[0]+.7152*cc[1]+.0722*cc[2]>.3?'#12323c':'#ffffff');
- const cf=S.facade&&FACADES[S.facade][1];P0('--facade',cf?`color-mix(in oklab,color-mix(in oklab,var(--cadre) 12%,${cf}),#0a1a26 calc(var(--voile)*60%))`:'var(--cadre)');
+ P0('--facade',facadeDe(logis()));
  if(S.mode==='auto')R.dataset.mode=h>l-.3&&h<c+.35?'clair':'sombre';
  const cs=a[0]===b[0]?a[0]:'#'+rvb(a[0]).map((v,q)=>Math.round(mix(v,rvb(b[0])[q])).toString(16).padStart(2,'0')).join('');document.querySelector('meta[name=theme-color]').content=cs}
 setInterval(()=>{if(!document.hidden)ciel()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ciel()});
@@ -823,7 +895,7 @@ const mode=()=>{S.mode==='auto'?document.documentElement.removeAttribute('data-m
 /* ---- gestes ---- */
 let glisse=null,glissa=false;
 svg.addEventListener('pointerdown',e=>{glisse=e.clientX;glissa=false});
-addEventListener('pointerup',e=>{if(glisse===null)return;const d=e.clientX-glisse;glisse=null;if(Math.abs(d)>45&&!focus){glissa=true;tourner(d<0?1:0);setTimeout(()=>glissa=false,60)}});addEventListener('pointercancel',()=>glisse=null);
+addEventListener('pointerup',e=>{if(glisse===null)return;const d=e.clientX-glisse;glisse=null;if(Math.abs(d)>45&&!focus){glissa=true;glisser(d<0?1:-1);setTimeout(()=>glissa=false,60)}});addEventListener('pointercancel',()=>glisse=null);
 $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.target,b=t.closest('button,.piece,#cp');
  if(!b){if(t.closest('#scene')&&focus)rentrer();return}
  const d=b.dataset;
@@ -834,21 +906,26 @@ $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.t
  if('enquete'in d)return enqueter(d.enquete,d.pour);
  if(b.id==='bCherche'){$('q').value='';$('q').placeholder='Passeport, rallonge…';chercher();page('pCherche');$('q').focus();return}
  if(b.id==='bRange')return choisir();if(b.id==='bChez'){amenage=false;page('pChez');$('chez').scrollTop=0;return}
- if('amenage'in d){amenage=!amenage;chez();if(amenage&&!S.nom)$('fMaison').focus();return}
- if(d.facade){S.facade=d.facade;garder();ciel();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}if('premier'in d)return choisir();
+ if('amenage'in d){amenage=!amenage;chez();if(amenage&&!logement().nom)$('fMaison').focus();return}
+ if(d.teinte){L0.nom=$('fLieu').value;L0.facade=d.teinte;return formeLieu()}
+ if(d.type){L0.nom=$('fLieu').value;L0.type=d.type;return formeLieu()}
+ if(d.creer)return creer(d.creer);if(d.editer)return creer('lieu',S.lieux.find(l=>l.id===chezQui(d.editer)));if(b.id==='bLieu')return poserLieu();if('quitter'in d)return quitterMaison();if('otelieu'in d)return oterLieu();
+ if('logement'in d){amenage=false;if(d.logement!==logis()){cote=0;changer(d.logement);dessiner()}chez();return $('chez').scrollTo({top:0,behavior:'smooth'})}
+ if(d.facade){logement().facade=d.facade;garder();ciel();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}if('premier'in d)return choisir();
  if(b.id==='bMail')return envoyerMail();if(b.id==='bValide')return validerCode();if(b.id==='bAutre'){vueC='mail';return compte()}if(b.id==='bDeco')return deconnecter();if(b.id==='bSuppr')return confirmerSuppr();if(b.id==='bGarde')return compte();if(b.id==='bSuppr2')return supprimerCompte();
  if(b.id==='bInst'){const p=invite;invite=null;p.prompt();return}
  if(b.id==='bSauve'){file.then(()=>fichier(`ou-je-l-ai-mis-${jour()}.json`,JSON.stringify({appli:'ou-je-l-ai-mis',version:VERSION,le:jour(),donnees:S}),'application/json')).then(ok=>ok&&mot('Sauvegarde prête'));return}
  if('codeoublie'in d){const n=S.objets.filter(o=>o.secret).length;pile=pile.filter(p=>p!=='pCode');montrePage();return mot(`Repartir sans code efface ${n>1?`les ${n} objets discrets`:'l\'objet discret'}`,'Effacer',()=>{const x=JSON.parse(JSON.stringify(S));x.objets=x.objets.filter(o=>!o.secret);x.code=null;remplacer(x,'Code et objets discrets effacés');const h=pile[pile.length-1];if(h==='pCherche')chercher();else if(RENDU[h])RENDU[h]()},9000)}
  if(b.id==='bMicro'||b.id==='bMicro2')return parler();
- if(d.cote)return tourner(+d.cote);if('voir'in d)return page('pVoir');if(d.page){K=null;return page(d.page)}
+ if(d.cote)return tourner(+d.cote,d.chez);if('voir'in d)return page('pVoir');if(d.page){K=null;return page(d.page)}
  if('devoile'in d)return code('Objets discrets',()=>{const h=pile[pile.length-1];h==='pCherche'?chercher():RENDU[h]&&RENDU[h]()});
  if(d.touche)return touche(d.touche);
   if('changecode'in d)return code('Code actuel',()=>code('Nouveau code',c=>{S.code=c;garder();mot('Code changé')},true));
  if(d.cat){const h=$('cat'+d.cat);$('liste').scrollTo({top:h.offsetTop-$('liste').offsetTop,behavior:'smooth'});return}
- if(d.modele){const m=cats().flatMap(c=>c[1]).find(x=>x[0]===d.modele),o=dejaLa(d.modele);if(o)return ouvrirObjet(o.id);return ranger({nom:m[0],illu:m[1],piece:ici||m[2],mots:m[3]||'',secret:!!m[4]&&!!S.code,perso:S.perso.includes(m)})}
+ if(d.modele){const m=cats().flatMap(c=>c[1]).find(x=>x[0]===d.modele),o=dejaLa(d.modele);if(o)return ouvrirObjet(o.id);return ranger({nom:m[0],illu:m[1],piece:ici||cle(m[2],estAilleurs(m[2])?'':logis()),mots:m[3]||'',secret:!!m[4]&&!!S.code,perso:S.perso.includes(m)})}
  if('manuel'in d)return ranger({nom:d.manuel?d.manuel[0].toUpperCase()+d.manuel.slice(1):'',piece:ici,perso:true});
  if(d.illu){B.illu=d.illu;const x=$('dessins').firstChild.scrollLeft;dessins();$('dessins').firstChild.scrollLeft=x;return}
+ if('logis'in d){B.logis=d.logis;if(B.piece&&!estAilleurs(B.piece)){const k=cle(racine(B.piece),d.logis);B.piece=S.pieces.includes(k)?k:null}mini();return pret()}
  if(d.lieu){B.piece=d.lieu;mini();return pret()}
  if(d.inter){B.valeur=$('fValeur').value;B[d.inter]=!B[d.inter];return plus()}if('sansfacture'in d){B.valeur=$('fValeur').value;B.facture=null;return plus()}
  if(d.qui){$('fQui').value=d.qui;return}if(d.rappel){PR.rappel=+d.rappel;$('segR').querySelectorAll('button').forEach(x=>x.classList.toggle('ok',x===b));return}
@@ -856,10 +933,10 @@ $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.t
  if(b.id==='bCopie'){navigator.clipboard.writeText(tableau('\t')).then(()=>mot('Inventaire copié'),()=>mot('Copie refusée par le navigateur'));return}
  if(b.id==='bTele'){fichier('inventaire-maison.csv','\ufeff'+tableau(';'),'text/csv').then(ok=>ok&&mot('Inventaire prêt'));return}
  if('carton'in d){const c=S.cartons.find(x=>x.id===d.carton);K=c?{id:c.id,n:c.n,piece:c.piece,objs:contenu(c).map(o=>o.id)}:{id:'c'+Date.now(),n:Math.max(0,...S.cartons.map(x=>x.n))+1,piece:null,objs:[],neuf:true};cartons();$('cartons').scrollTop=0;return}
- if(d.arrivee){K.piece=d.arrivee;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('ok',x===b));return piedCarton()}
+ if(d.arrivee){K.piece=d.arrivee;$('cartons').querySelectorAll('[data-arrivee]').forEach(x=>x.classList.toggle('ok',x===b));return piedCarton()}
  if(d.dedans){const i=K.objs.indexOf(d.dedans);i<0?K.objs.push(d.dedans):K.objs.splice(i,1);b.setAttribute('aria-checked',i<0);return piedCarton()}
  if(b.id==='bCarton'){let c=S.cartons.find(x=>x.id===K.id);if(!c){c={id:K.id,n:K.n};S.cartons.push(c)}c.piece=K.piece;S.objets.forEach(o=>{if(K.objs.includes(o.id))o.carton=c.id;else if(o.carton===c.id)delete o.carton});K=null;garder();dessiner();cartons();return mot(`Carton ${c.n} fermé`)}
- if(d.defaire||d.deballe){const id=d.defaire||d.deballe,c=S.cartons.find(x=>x.id===id);K=null;annulable(d.deballe?`Carton ${c.n} déballé ${PIECES[c.piece].d}`:'Carton annulé',()=>{contenu(c).forEach(o=>{delete o.carton;if(d.deballe){o.avant=ou(o);o.piece=c.piece;o.precis='';o.date=Date.now()}});S.cartons=S.cartons.filter(x=>x!==c)});return cartons()}
+ if(d.defaire||d.deballe){const id=d.defaire||d.deballe,c=S.cartons.find(x=>x.id===id);K=null;annulable(d.deballe?`Carton ${c.n} déballé ${dd(c.piece)}`:'Carton annulé',()=>{contenu(c).forEach(o=>{delete o.carton;if(d.deballe){o.avant=ou(o);o.piece=c.piece;o.precis='';o.date=Date.now()}});S.cartons=S.cartons.filter(x=>x!==c)});return cartons()}
  if(b.classList.contains('ferme'))return reculer();
  if(b.id==='bOk')return valider();
  if(b.id==='sansPhoto'){B.photo=B.marque=null;return zPhoto()}
@@ -876,15 +953,15 @@ $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.t
  if(d.prend){o.sorti=Date.now();delete o.carton;garder();rentrer();dessiner();return mot('Pense à le remettre')}
  if(d.remis){delete o.sorti;delete o.pret;o.date=Date.now();garder();dessiner();if(pile.length)voir();else if(focus){feuilleObjet(o);poser(o.piece,[o])}return mot('Remis à sa place')}
  if(d.oter){const i=S.objets.indexOf(o);S.objets.splice(i,1);garder();focus=null;rentrer();dessiner();return mot('Supprimé','Annuler',()=>{S.objets.splice(i,0,o);garder();dessiner()})}
- if(d.piece){const k=d.piece,n=S.objets.filter(o=>o.piece===k||pl(o)===k).length;if(S.pieces.includes(k)){if(n)return mot(`${PIECES[k].n} : ${n} objet${n>1?'s y sont rangés':' y est rangé'}`,'Voir',()=>{fermerPages();ouvrirPiece(k)});if(!estAilleurs(k)&&S.pieces.filter(x=>!estAilleurs(x)).length<2)return;S.pieces=S.pieces.filter(x=>x!==k)}else S.pieces.push(k);garder();dessiner();return chez()}
+ if(d.piece){const k=d.piece,n=S.objets.filter(o=>o.piece===k||pl(o)===k).length;if(S.pieces.includes(k)){if(n)return mot(`${PIECES[k].n} : ${n} objet${n>1?'s y sont rangés':' y est rangé'}`,'Voir',()=>{fermerPages();ouvrirPiece(k)});if(!estAilleurs(k)&&S.pieces.filter(x=>!estAilleurs(x)&&chezQui(x)===chezQui(k)).length<2)return;S.pieces=S.pieces.filter(x=>x!==k)}else S.pieces.push(k);garder();dessiner();return chez()}
  if(d.mode){S.mode=d.mode;garder();mode();return chez()}
  if('raz'in d){if(!S.objets.length)return mot('Rien à effacer');mot(moi?'Effacer tous les objets, ici et dans ton compte ?':lireC()?'Effacer tous les objets, puis dans ton compte à la reconnexion ?':'Effacer tous les objets de ce téléphone ?','Effacer',()=>{const m=S.mode;remplacer(Object.assign(neuf(),{mode:m}),'Tout est effacé');chez()});return}});
 const cur=()=>{const m=document.querySelector('#feuille [data-modif]');return m&&m.dataset.modif};
 $('tel').addEventListener('change',e=>{if(e.target.type==='file'){if(e.target.id==='f4')reprendre(e.target.files[0]);else lirePhoto(e.target.files[0],e.target.id==='f3')}});
 $('tel').addEventListener('click',()=>setTimeout(veille));
-$('tel').addEventListener('keydown',e=>{if(e.key==='Escape'){pile.length?reculer():(focus||E||T)&&rentrer()}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('piece')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Enter'&&e.target.id==='q'){const r=$('res').querySelector('.rang,[data-enquete]');if(r)r.click()}if(e.key==='Enter'&&e.target.id==='fMail')envoyerMail();if(e.key==='Enter'&&e.target.id==='fCode')validerCode()});
+$('tel').addEventListener('keydown',e=>{if(e.key==='Escape'){pile.length?reculer():(focus||E||T)&&rentrer()}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('piece')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Enter'&&e.target.id==='q'){const r=$('res').querySelector('.rang,[data-enquete]');if(r)r.click()}if(e.key==='Enter'&&e.target.id==='fLieu')poserLieu();if(e.key==='Enter'&&e.target.id==='fMail')envoyerMail();if(e.key==='Enter'&&e.target.id==='fCode')validerCode()});
 $('quoi').addEventListener('input',liste);$('quoi').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('quoi').value.trim())$('liste').querySelector('[data-modele],[data-manuel]').click()});$('q').addEventListener('input',()=>{chercher()});$('fNom').addEventListener('input',pret);
-$('chez').addEventListener('input',e=>{if(e.target.id!=='fMaison')return;S.nom=e.target.value.trim().slice(0,28);$('nomMaison').textContent=S.nom||'Chez toi';garder()});
+$('chez').addEventListener('input',e=>{if(e.target.id!=='fMaison')return;logement().nom=e.target.value.trim().slice(0,28);$('nomMaison').textContent=nomM(logis());garder();if(plusieurs())boutonsCote()});
 $('chez').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fMaison'){amenage=false;chez()}});
 /* ---- compte facultatif : les mêmes objets sur plusieurs appareils ----
    L'appli travaille toujours sur S, ici. C.base est le dernier état commun avec le compte ; ce qui a changé ici = la différence
@@ -904,9 +981,10 @@ async function hacher(){for(let l;(l=vraies()).length;)for(const d of l){const h
 /* S tel qu'il est écrit dans le compte : photos remplacées par leur empreinte, sans l'apparence (propre à l'appareil) */
 function nuage(c){const avant=new Map((c.base&&c.base.objets||[]).map(o=>[o.id,o]));
  const ph=(o,k)=>{const d=o[k],a=avant.get(o.id);if(d&&d!==1){const h=empreintes.get(d);return refusees.has(h)?null:h}return d===1?(a&&a[k])||null:c.attente[o.id+'.'+k]||null};
- const {objets,pieces,perso,cartons,amis,masques,code}=S,nom=S.nom??undefined,facade=S.facade??undefined;return JSON.parse(JSON.stringify({objets:objets.map(o=>({...o,photo:ph(o,'photo'),facture:ph(o,'facture')})),pieces,perso,cartons,amis,masques,code,nom,facade}))}
+ const {pieces,perso,amis,masques,code,maisons,lieux}=S,part=x=>chezQui(x.piece)?{...x,piece:racine(x.piece),chez:chezQui(x.piece)}:x,objets=S.objets.map(part),cartons=S.cartons.map(part),nom=S.nom??undefined,facade=S.facade??undefined;return JSON.parse(JSON.stringify({objets:objets.map(o=>({...o,photo:ph(o,'photo'),facture:ph(o,'facture')})),pieces,perso,cartons,amis,masques,code,nom,facade,maisons,lieux}))}
 /* A = état commun, L = ici, D = compte. Ce qui n'a pas bougé ici suit le compte. */
-const PLACE=['piece','precis','avant','date','sorti','pret','carton','verif'];
+/* « chez » : le logement ou le lieu, à côté de « piece ». Un appareil resté en 1.4 l'ignore mais le garde. */
+const PLACE=['piece','chez','precis','avant','date','sorti','pret','carton','verif'];
 function fusion(A,L,D){A=A||{};const l=(x,k)=>x&&Array.isArray(x[k])?x[k]:[],idx=(x,k)=>new Map(l(x,k).map(o=>[o.id,o]));
  const champs=(a,i,d)=>{if(!i||!d)return i||d;const r={},bouge=k=>J(a&&a[k])!==J(i[k]),lieu=PLACE.some(bouge)&&!(PLACE.some(k=>J(a&&a[k])!==J(d[k]))&&d.date>i.date);
   for(const k of new Set([...Object.keys(d),...Object.keys(i)])){const v=(PLACE.includes(k)?lieu:bouge(k))?i[k]:d[k];if(v!==undefined)r[k]=v}return r};
@@ -916,14 +994,14 @@ function fusion(A,L,D){A=A||{};const l=(x,k)=>x&&Array.isArray(x[k])?x[k]:[],idx
  const objets=parId('objets').map(o=>{if(o.carton&&!cartons.some(c=>c.id===o.carton))delete o.carton;return o});
  /* un appareil resté en 1.3 renvoie le compte sans ces champs : leur absence n'efface rien */
  const garde=k=>J(A[k])!==J(L[k])?L[k]:D[k]??L[k];
- return{objets,cartons,nom:garde('nom'),facade:garde('facade'),pieces:liste('pieces').sort(),perso:liste('perso',m=>plat(m[0])),amis:liste('amis').slice(0,8),masques:liste('masques').slice(0,20),code:J(A.code??null)!==J(L.code??null)?L.code:D.code??null}}
+ return{objets,cartons,maisons:Array.isArray(D.maisons)?parId('maisons'):l(L,'maisons'),lieux:Array.isArray(D.lieux)?parId('lieux'):l(L,'lieux'),nom:garde('nom'),facade:garde('facade'),pieces:liste('pieces').sort(),perso:liste('perso',m=>plat(m[0])),amis:liste('amis').slice(0,8),masques:liste('masques').slice(0,20),code:J(A.code??null)!==J(L.code??null)?L.code:D.code??null}}
 /* met l'état M du compte à la place de S, en gardant les photos déjà ici */
 function poserNuage(M,c){const ici=new Map(S.objets.map(o=>[o.id,o])),connues=new Map([...empreintes].map(([d,h])=>[h,d])),forme=nuage(c),avant=new Map(forme.objets.map(o=>[o.id,o])),voulu=new Map(M.objets.map(o=>[o.id,o]));
- const n=lire({...M,v:3,mode:S.mode,objets:M.objets.map(o=>({...o,photo:null,facture:null}))});if(!n)return false;const attente={};
+ const n=lire({...M,v:3,mode:S.mode,vue:S.vue,objets:M.objets.map(o=>({...o,photo:null,facture:null}))});if(!n)return false;const attente={};
  for(const o of n.objets)for(const k of CH){const h=voulu.get(o.id)[k]||null,a=ici.get(o.id);if(a&&(avant.get(o.id)[k]||null)===h&&a[k])o[k]=a[k];else if(h&&connues.has(h))o[k]=connues.get(h);else if(/^[0-9a-f]{40}$/.test(h))attente[o.id+'.'+k]=h}
  S=n;c.attente=attente;return true}
 /* on ne change pas les objets sous les doigts : rien n'est posé pendant une saisie, une fiche ouverte ou un « Annuler » */
-const calme=()=>!focus&&!(amenage&&pile.includes('pChez'))&&!E&&!T&&!($('mot').classList.contains('vue')&&$('mot').querySelector('button'))&&!pile.some(p=>['pQuoi','pRange','pCartons','pCode'].includes(p));
+const calme=()=>!focus&&!(amenage&&pile.includes('pChez'))&&!E&&!T&&!($('mot').classList.contains('vue')&&$('mot').querySelector('button'))&&!pile.some(p=>['pQuoi','pRange','pCartons','pCode','pLieu'].includes(p));
 const redessiner=()=>{dessiner();const h=pile[pile.length-1];if(h==='pCherche')chercher();else if(h!=='pCompte'&&RENDU[h])RENDU[h]()};
 async function client(){if(sb)return sb;
  /* le navigateur garde en mémoire un chargement raté : on change d'adresse pour réessayer */
@@ -964,11 +1042,11 @@ async function telecharger(u){let n=0;for(const[k,h]of Object.entries(lireC()?.a
 async function entrer(u){let c=lireC();
  if(!c||c.u!==u.id){await client();const{data,error}=await sb.from('oj_comptes').select('donnees').eq('user_id',u.id).maybeSingle();if(error)throw error;await hacher();
   const loin=data&&Array.isArray(data.donnees.objets)?data.donnees:null;
-  if(loin){const k=o=>[plat(o.nom),o.piece,plat(o.precis||'')].join('|'),la=new Map(loin.objets.map(o=>[k(o),o]));
+  if(loin){const k=o=>[plat(o.nom),o.chez?cle(o.piece,o.chez):o.piece,plat(o.precis||'')].join('|'),la=new Map(loin.objets.map(o=>[k(o),o]));
    S.objets=S.objets.filter(o=>{const d=la.get(k(o));return!d||o.sorti||o.carton||o.valeur||CH.some(x=>o[x]&&!(o[x]!==1&&empreintes.get(o[x])===d[x]))});
    if(loin.code)S.code=loin.code;
    /* les pièces du compte remplacent celles proposées au départ */
-   S.pieces=[...new Set(S.objets.map(o=>o.piece).concat(S.cartons.map(c=>c.piece)))];if(!S.pieces.some(k=>!estAilleurs(k)))S.pieces.push('salon')}
+   S.pieces=[...new Set(S.objets.map(o=>o.piece).concat(S.cartons.map(c=>c.piece),S.pieces.filter(k=>chezQui(k))))];if(!S.pieces.some(k=>!estAilleurs(k)&&!chezQui(k)))S.pieces.push('salon')}
   c={u:u.id,base:null,attente:{},le:0};ecrireC(c);garder(false)}
  c.mail=u.email||'';ecrireC(Object.assign(lireC()||c,{mail:c.mail}));moi=u;const ok=await synchro();redessiner();return ok}
 async function demarrerCompte(){const q=new URLSearchParams(location.search),lien=/access_token=|error_description=/.test(location.hash)||q.has('token_hash');if(!lireC()&&!lien)return;
@@ -1018,7 +1096,7 @@ function demenager(){if(Date.now()>Date.UTC(2027,5,30)||!navigator.onLine)return
   mode();dessiner();if(n)mot(n>1?`Tes ${n} objets ont suivi à la nouvelle adresse`:'Ton objet a suivi à la nouvelle adresse',null,null,6000);setTimeout(fin,1500)}
  addEventListener('message',lit);document.body.append(f)}
 /* ajoute aux objets d'ici ceux de l'ancienne adresse, sans doublon */
-function reunir(v){const vide=!S.objets.length,ids=new Set(S.objets.map(o=>o.id)),plus=v.objets.filter(o=>!ids.has(o.id));
+function reunir(v){const vide=!S.objets.length&&!S.maisons.length&&!S.lieux.length,ids=new Set(S.objets.map(o=>o.id)),plus=v.objets.filter(o=>!ids.has(o.id));
  for(const o of plus)for(const c of ['photo','facture'])if(o[c]===1)o[c]=null;
  if(vide){v.masques=[...new Set(S.masques.concat(v.masques))];v.code=S.code||v.code;v.nom=S.nom??v.nom;v.facade=S.facade??v.facade;S=v;return plus.length}
  let n=Math.max(0,...S.cartons.map(c=>c.n));v.cartons.filter(c=>!S.cartons.some(x=>x.id===c.id)).forEach(c=>S.cartons.push(S.cartons.some(x=>x.n===c.n)?{...c,n:++n}:(n=Math.max(n,c.n),c)));
