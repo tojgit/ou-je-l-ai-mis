@@ -1,6 +1,6 @@
 // Service worker : l'appli marche hors ligne après la première visite.
 // À CHAQUE NOUVELLE VERSION : changer le numéro ci-dessous et VERSION dans index.html.
-const PREFIXE = 'ou-je-l-ai-mis-', CACHE = PREFIXE + 'v4';
+const PREFIXE = 'ou-je-l-ai-mis-', CACHE = PREFIXE + 'v5';
 const FICHIERS = ['./', './manifest.webmanifest', './confidentialite.html', './vendor/supabase.js', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png', './fonts/gabarito-latin.woff2', './fonts/figtree-latin.woff2',
   // les solutions quand c'est vraiment perdu, lisibles sans réseau

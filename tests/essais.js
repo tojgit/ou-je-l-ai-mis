@@ -92,6 +92,15 @@ const ESSAIS = {
     await p.click('[data-cote="1"]'); await o.voir('scene'); await p.click('#scene [data-p=voiture]'); await p.click('[data-ici]'); await p.click('[data-modele="Affaires de plage"]'); await p.click('#bOk'); await p.waitForSelector('[data-prend]'); await p.click('[data-prend]'); await o.message('Pense à le remettre');
     assert.equal((await o.lu()).objets[0].piece, 'voiture');
   },
+  async chez(p, o) {
+    // la maison vue de dehors : une fenêtre s'allume avec le premier objet, le nom et la façade se retiennent
+    await p.click('#bChez'); assert.equal(await p.locator('.devant .fen.on').count(), 0); await o.voir('vide'); await p.click('#chez .dedans [data-amenage]'); await p.fill('#fMaison', 'Chez <b>Zoé</b>'); assert.equal(await p.textContent('#nomMaison'), 'Chez <b>Zoé</b>');
+    await p.click('[data-facade=ocre]'); assert.equal(await p.getAttribute('[data-facade=ocre]', 'aria-pressed'), 'true'); await o.voir('panneau'); await p.click('.amenage .plein'); assert.equal(await p.locator('.amenage').count(), 0); await p.click('#pChez > .ferme');
+    await o.ranger('Tente'); await o.maison(); await p.reload(); await p.click('#bChez'); assert.equal(await p.textContent('#nomMaison'), 'Chez <b>Zoé</b>'); assert.equal((await o.lu()).facade, 'ocre'); assert.equal(await p.locator('.devant .fen.on').count(), 1);
+    // une pièce s'ajoute avec sa fenêtre ; une pièce occupée se visite au lieu de disparaître
+    await p.click('[data-piece=enfant]'); assert.equal(await p.locator('.devant [data-f=enfant]').count(), 1); await p.click('[data-piece=enfant]'); assert.equal(await p.locator('.devant [data-f=enfant]').count(), 0);
+    const k = (await o.lu()).objets[0].piece; await p.click(`[data-piece=${k}]`); await o.message('y est rangé'); await p.click('#mot button'); await p.waitForSelector('#feuille.vue .rang'); assert.equal(await p.locator('.page.vue').count(), 0); assert.ok((await o.lu()).pieces.includes(k));
+  },
   async retour(p, o) {
     await p.click('#bChez'); await p.click('[data-page=pInst]'); await p.waitForTimeout(60); await p.goBack(); await p.waitForTimeout(150); assert.equal(await p.locator('#pChez.vue').count(), 1);
     await p.goBack(); await p.waitForTimeout(150); assert.equal(await p.locator('.page.vue').count(), 0); assert.equal(await p.evaluate(() => !!history.state?.dedans), false);
@@ -183,9 +192,12 @@ const ESSAIS = {
       await modifier(p, 'Passeports', async () => { await p.click('[data-modif]'); await p.fill('#fPrecis', 'Coffre'); await p.click('#bOk'); await o.maison(); });
       await modifier(p2, 'Passeports', async () => { await p2.click('[data-modif]'); await p2.click('#plus summary'); await p2.fill('#fValeur', '86'); await p2.click('#bOk'); await o2.maison(); });
       await modifier(p2, 'Tente', () => p2.click('[data-oter]')); await calme();
+      await p.click('#bChez'); await p.click('.devant [data-amenage]'); await p.fill('#fMaison', 'Chez nous'); await p.click('.amenage .plein'); await fermer(p); await calme();
       SB.coupe = false; await p2.waitForTimeout(5000);
       await revenir(p2); await calme(); await revenir(p); await calme(); await revenir(p2); await calme();
-      for (const x of [o, o2]) { const l = (await x.lu()).objets; assert.equal(l.length, 1); assert.equal(l[0].precis, 'Coffre'); assert.equal(l[0].valeur, 86); assert.equal(l[0].photo, 1); }
+      for (const x of [o, o2]) { const l = (await x.lu()).objets; assert.equal(l.length, 1); assert.equal(l[0].precis, 'Coffre'); assert.equal(l[0].valeur, 86); assert.equal(l[0].photo, 1); assert.equal((await x.lu()).nom, 'Chez nous'); }
+      // un appareil resté en 1.3 renvoie le compte sans le nom : il n'est pas perdu
+      delete serveur().donnees.nom; serveur().version++; await revenir(p); await calme(); await revenir(p2); await calme(); for (const x of [o, o2]) assert.equal((await x.lu()).nom, 'Chez nous'); assert.equal(serveur().donnees.nom, 'Chez nous');
       const ecrits = serveur().version; await revenir(p); await revenir(p2); await calme(); assert.equal(serveur().version, ecrits, 'rien à dire : rien écrit');
       // un objet ajouté là-bas pendant une saisie ici : la saisie n'est pas dérangée
       await p.click('#bRange'); await p.fill('#quoi', 'Perceuse'); await p.keyboard.press('Enter'); await o2.ranger('Escabeau'); await o2.maison(); await p2.waitForTimeout(1500);
