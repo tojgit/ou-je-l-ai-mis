@@ -75,7 +75,8 @@ const ESSAIS = {
     await p.click('#bChez'); await p.click('[data-page=pInv]'); await o.voir('inventaire');
     let [d] = await Promise.all([p.waitForEvent('download'), p.click('#bTele')]); assert.match(fs.readFileSync(await d.path(), 'utf8'), /Appareil photo.*640.*oui/); await p.click('#pInv .ferme');
     await p.click('[data-page=pSauve]'); [d] = await Promise.all([p.waitForEvent('download'), p.click('#bSauve')]);
-    const f = path.join(os.tmpdir(), d.suggestedFilename()); await d.saveAs(f); const lu = JSON.parse(fs.readFileSync(f)); assert.match(lu.donnees.objets[0].photo, /^data:image/);
+    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oj-')), d.suggestedFilename()); // un dossier par essai : les deux tailles tournent ensemble
+    await d.saveAs(f); const lu = JSON.parse(fs.readFileSync(f)); assert.match(lu.donnees.objets[0].photo, /^data:image/);
     await p.click('#pSauve .ferme'); await p.click('[data-raz]'); await o.voir('effacer'); await p.click('#mot button'); await o.message('Tout est effacé'); assert.equal((await o.lu()).objets.length, 0);
     await p.click('[data-page=pSauve]'); await p.setInputFiles('#f4', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') }); await o.message("n'est pas une sauvegarde");
     await p.setInputFiles('#f4', f); await o.message('1 objet repris'); await p.waitForTimeout(300); await p.reload(); await p.click('#bCherche'); await p.waitForSelector('#res img');
@@ -320,13 +321,13 @@ const ESSAIS = {
       assert.deepEqual((await o2.lu()).objets.map(x => x.nom).sort(), ['Passeports', 'Tente']); await p2.click('#bCherche'); await p2.waitForSelector('#res img'); await fermer(p2);
       // chacun change une chose sans réseau, puis les deux se retrouvent
       await fermer(p); await revenir(p); await calme(); assert.equal((await o.lu()).objets.length, 2);
-      SB.coupe = true;
+      SB.couper(mail, true);
       const modifier = async (p, nom, f) => { await p.click('#bCherche'); await p.fill('#q', nom); await p.click('#res .rang'); await p.waitForSelector('[data-modif]'); await f(); };
       await modifier(p, 'Passeports', async () => { await p.click('[data-modif]'); await p.fill('#fPrecis', 'Coffre'); await p.click('#bOk'); await o.maison(); });
       await modifier(p2, 'Passeports', async () => { await p2.click('[data-modif]'); await p2.click('#plus summary'); await p2.fill('#fValeur', '86'); await p2.click('#bOk'); await o2.maison(); });
       await modifier(p2, 'Tente', () => p2.click('[data-oter]')); await calme();
       await p.click('#bChez'); await p.click('.devant [data-amenage]'); await p.fill('#fMaison', 'Chez nous'); await p.click('.amenage .plein'); await fermer(p); await calme();
-      SB.coupe = false; await p2.waitForTimeout(5000);
+      SB.couper(mail, false); await p2.waitForTimeout(5000);
       await revenir(p2); await calme(); await revenir(p); await calme(); await revenir(p2); await calme();
       for (const x of [o, o2]) { const l = (await x.lu()).objets; assert.equal(l.length, 1); assert.equal(l[0].precis, 'Coffre'); assert.equal(l[0].valeur, 86); assert.equal(l[0].photo, 1); assert.equal((await x.lu()).nom, 'Chez nous'); }
       // un appareil resté en 1.3 renvoie le compte sans le nom : il n'est pas perdu
@@ -340,6 +341,22 @@ const ESSAIS = {
     // la session revient au démarrage, puis déconnexion : les objets restent ici
     await p.reload(); await p.waitForTimeout(800); await p.click('#bChez'); assert.match(await p.textContent('#chez'), new RegExp(mail)); await p.click('#chez [data-page=pCompte]'); await p.click('#bDeco'); await o.message('déconnecté'); assert.equal((await o.lu()).objets.length, 3);
     await connecter(p, o); assert.equal((await o.lu()).objets.length, 3); await p.click('#bSuppr'); await o.voir('supprimer'); await p.click('#bSuppr2'); await o.message('Compte supprimé'); assert.equal(serveur(), undefined); assert.equal((await o.lu()).objets.length, 3);
+  },
+  async rappel(p, o) {
+    // sans compte : à partir de trois objets, on prévient à l'ouverture, puis de moins en moins souvent
+    const la = () => p.locator('#tour.rappel').count(), ouvrir = async () => { await p.reload(); await p.waitForSelector('#scene .piece'); await p.waitForTimeout(2100); };
+    const ilYA = j => p.evaluate(j => { const r = JSON.parse(localStorage['ouJeLaiMis.rappelCompte']); r.t = Date.now() - j * 864e5; localStorage['ouJeLaiMis.rappelCompte'] = JSON.stringify(r); }, j);
+    await o.ranger('Tente'); await o.maison(); await o.ranger('Valises'); await o.maison(); await ouvrir(); assert.equal(await la(), 0);
+    await o.ranger('Passeports'); await o.maison(); await ouvrir(); assert.equal(await la(), 1); assert.match(await p.textContent('#tour'), /risques de perdre tes 3 objets/); await o.voir('fenetre');
+    assert.ok(await p.evaluate(() => { const t = document.querySelector('#tel').getBoundingClientRect(), b = document.querySelector('.bulle1').getBoundingClientRect(); return b.top >= t.top + 50 && b.bottom <= t.bottom; }));
+    await p.click('[data-tard]'); assert.equal(await la(), 0);
+    for (const [avant, apres] of [[6, 8], [13, 15], [29, 31]]) { await ilYA(avant); await ouvrir(); assert.equal(await la(), 0); await ilYA(apres); await ouvrir(); assert.equal(await la(), 1); }
+    await p.goBack(); assert.equal(await la(), 0); assert.match(p.url(), /ou-je-l-ai-mis/); // le bouton Retour du téléphone la ferme
+    await ilYA(31); await ouvrir(); await p.click('[data-relier]'); await p.waitForSelector('#pCompte.vue #fMail'); assert.equal(await la(), 0);
+    // relié : plus de rappel ; déconnecté : il le dit
+    await p.fill('#fMail', `rappel-${p.viewportSize().width}@exemple.fr`); await p.click('#bMail'); await p.fill('#fCode', '123456'); await p.click('#bValide'); await o.message('Te voilà connecté'); await p.waitForTimeout(1700);
+    await ilYA(31); await ouvrir(); assert.equal(await la(), 0);
+    await p.click('#bChez'); await p.click('#chez [data-page=pCompte]'); await p.click('#bDeco'); await o.message('déconnecté'); await ouvrir(); assert.match(await p.textContent('#tour.rappel'), /Tu es déconnecté/);
   },
   async largeur(p) { for (const b of ['#bChez', '#bRange', '#bCherche']) { await p.click(b); assert.ok(await p.evaluate(() => [...document.querySelectorAll('.page.vue .corps')].every(e => e.scrollWidth <= e.clientWidth))); await p.click('.page.vue .ferme'); } },
 };

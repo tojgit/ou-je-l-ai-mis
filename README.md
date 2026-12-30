@@ -13,6 +13,7 @@ Retrouver ce qu'on range rarement : on cherche, la lampe de la bonne pièce s'al
 - Pièces au choix : une pièce créée est dans `S.salles` (clé `<pièce de base>@<identifiant>`, dessins dans `GENRES`), une pièce de base renommée, colorée ou déplacée dans `S.retouches`. `PIECES` applique les deux ; `chezQui(k)` donne la maison d'une pièce, `idK(k)` l'identifiant brut.
 - Réagencer : appui long sur une pièce de la maison (`prendre`, `viser`, `suivre`, `lacher`). Pendant le geste, `plan(m,true)` montre aussi les étages vides. Le même réglage existe dans la fiche de la pièce, sans glisser.
 - Tour guidé (`TOUR`, `visite`) à la première ouverture et bulles au bon moment (`CONSEILS`, `conseil`). Déjà vu : clé `ouJeLaiMis.v1.tuto`, propre à l'appareil. Pas dans un cadre, ni par une adresse directe.
+- Rappel du compte (`rappelerCompte`) : sans compte et à partir de trois objets, une fenêtre à l'ouverture prévient que tout n'est que sur l'appareil. Elle revient après 7, 14, puis 30 jours (clé `ouJeLaiMis.rappelCompte`).
 - Pages « J'ai perdu… » (`perdu/`) : écrites par `node outils/perdu.js`, avec `sitemap.xml` et `robots.txt`. Chacune ouvre l'appli dans un cadre avec `?enquete=…`. Les démarches (prix, délais) sont à relire une fois par an.
 - Adresses directes, utilisées par les raccourcis de l'icône : `?perdu`, `?chercher`, `?ranger`, `?installer`.
 - `vendor/supabase.js` (copié de `cetait-quand`) n'est chargé que si l'on se connecte.
