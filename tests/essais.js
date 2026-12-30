@@ -98,8 +98,8 @@ const ESSAIS = {
     await p.click('[data-facade=ocre]'); assert.equal(await p.getAttribute('[data-facade=ocre]', 'aria-pressed'), 'true'); await o.voir('panneau'); await p.click('.amenage .plein'); assert.equal(await p.locator('.amenage').count(), 0); await p.click('#pChez > .ferme');
     await o.ranger('Tente'); await o.maison(); await p.reload(); await p.click('#bChez'); assert.equal(await p.textContent('#nomMaison'), 'Chez <b>Zoé</b>'); assert.equal((await o.lu()).facade, 'ocre'); assert.equal(await p.locator('.devant .fen.on').count(), 1);
     // une pièce s'ajoute avec sa fenêtre ; une pièce occupée se visite au lieu de disparaître
-    await p.click('[data-piece=enfant]'); assert.equal(await p.locator('.devant [data-f=enfant]').count(), 1); await p.click('[data-piece=enfant]'); assert.equal(await p.locator('.devant [data-f=enfant]').count(), 0);
-    const k = (await o.lu()).objets[0].piece; await p.click(`[data-piece=${k}]`); await o.message('y est rangé'); await p.click('#mot button'); await p.waitForSelector('#feuille.vue .rang'); assert.equal(await p.locator('.page.vue').count(), 0); assert.ok((await o.lu()).pieces.includes(k));
+    await p.click('[data-piece=enfant]'); assert.equal(await p.locator('.devant [data-f=enfant]').count(), 1); assert.match(await p.textContent('#pChez'), /Ajouter une pièce/); await p.click('[data-piece=enfant]'); await p.click('[data-otelieu]'); await o.message('est retirée'); assert.equal(await p.locator('.devant [data-f=enfant]').count(), 0);
+    const k = (await o.lu()).objets[0].piece; await p.click(`[data-piece=${k}]`); await p.click('[data-otelieu]'); await o.message('y est rangé'); await p.click('#mot button'); await p.waitForSelector('#feuille.vue .rang'); assert.equal(await p.locator('.page.vue').count(), 0); assert.ok((await o.lu()).pieces.includes(k));
   },
   async maisons(p, o, c) {
     // un déménagement : deux maisons à la fois, chacune ses pièces, et des lieux ailleurs créés à la main
@@ -108,13 +108,13 @@ const ESSAIS = {
     await chez(); await p.click('[data-creer=maison]'); await p.click('#bLieu'); await o.message('Donne-lui un nom'); await p.fill('#fLieu', 'L\'<b>appart</b>'); await p.click('[data-teinte=lavande]'); assert.equal(await p.inputValue('#fLieu'), 'L\'<b>appart</b>'); await o.voir('creer'); await p.click('#bLieu'); await o.message('est ajouté');
     let e = await o.lu(); const m = e.maisons[0].id; assert.equal(e.maisons[0].facade, 'lavande'); assert.equal(e.vue, m); assert.ok(e.pieces.includes('salon@' + m)); assert.equal(await p.textContent('#nomMaison'), 'L\'<b>appart</b>'); assert.equal(await p.locator('.devant .fen.on').count(), 0); await o.voir('chez');
     // retirer une pièce ici ne touche pas l'autre maison
-    await p.click(`[data-piece="grenier@${m}"]`); e = await o.lu(); assert.ok(e.pieces.includes('grenier') && !e.pieces.includes('grenier@' + m));
+    await p.click(`[data-piece="grenier@${m}"]`); await p.click('[data-otelieu]'); e = await o.lu(); assert.ok(e.pieces.includes('grenier') && !e.pieces.includes('grenier@' + m));
     // un ami
     await p.click('[data-creer=lieu]'); await p.fill('#fLieu', 'Chez Léa'); await p.click('[data-type=vacances]'); await o.voir('lieu'); await p.click('#bLieu'); await fermer(); const l = (await o.lu()).lieux[0].id;
     await p.click('[data-cote="1"]'); await o.voir('ailleurs'); await p.click(`#scene [data-p="parents@${l}"]`); await p.click('[data-ici]'); await p.click('[data-modele="Valises"]'); await p.click('#bOk'); await p.waitForSelector('[data-prend]'); assert.match(await p.textContent('#feuille'), /Chez Léa/); await o.maison();
     // changer son dessin ne perd pas ce qui y est
-    await chez(); await p.click(`[data-editer="parents@${l}"]`); await p.click('[data-type=autre]'); await p.click('#bLieu'); assert.equal((await o.lu()).objets[1].piece, 'box@' + l);
-    await p.click(`[data-editer="box@${l}"]`); await p.click('[data-otelieu]'); await o.message('y est rangé'); await fermer();
+    await chez(); await p.click(`[data-piece="parents@${l}"]`); await p.click('[data-type=autre]'); await p.click('#bLieu'); assert.equal((await o.lu()).objets[1].piece, 'box@' + l);
+    await p.click(`[data-piece="box@${l}"]`); await p.click('[data-otelieu]'); await o.message('y est rangé'); await fermer();
     // ranger dans l'une, puis l'autre
     await p.click('[data-cote="0"][data-chez=""]'); assert.equal((await o.lu()).vue, ''); await o.ranger('Perceuse', async () => { await p.click(`[data-logis="${m}"]`); await p.click(`#mini [data-p="cuisine@${m}"]`); await o.voir('ranger'); }); await p.waitForSelector('[data-prend]');
     e = await o.lu(); assert.equal(e.objets[2].piece, 'cuisine@' + m); assert.equal(e.vue, m); assert.match(await p.textContent('#feuille'), /Cuisine, L'<b>appart<\/b>/); await o.maison(); await o.voir('scene');
@@ -128,6 +128,44 @@ const ESSAIS = {
     if (!await p.isVisible('[data-quitter]')) await p.click('.devant [data-amenage]'); await p.click('[data-quitter]'); await o.message('est supprimée');
     e = await o.lu(); assert.equal(e.maisons.length, 0); assert.equal(e.nom, 'L\'<b>appart</b>'); assert.equal(e.facade, 'lavande'); assert.deepEqual(e.objets.map(x => x.piece), ['salon', 'box@' + l, 'cuisine']); assert.ok(!e.pieces.includes('grenier'));
     assert.ok(k);
+  },
+  async pieces(p, o, c) {
+    // autant de pièces qu'on veut : nom, dessin, couleur, étage, place
+    const fermer = async () => { while (await p.locator('.page.vue').count()) await p.click('.page.vue .ferme'); }, chez = async () => { if (!await p.isVisible('#chez')) await p.click('#bChez'); };
+    const libre = (s, v) => p.locator(s).evaluate((x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+    await chez(); await p.click('[data-creer=salle]'); await p.click('#bLieu'); await o.message('Donne-lui un nom'); await p.fill('#fLieu', 'Zoé <i>&'); await p.click('[data-genre=jeux]'); await p.click('[data-etage="5"]'); await libre('[data-libre=mur]', '#d98fa8'); assert.equal(await p.inputValue('#fLieu'), 'Zoé <i>&'); await o.voir('salle'); await p.click('#bLieu'); await o.message('est ajouté');
+    let e = await o.lu(), x = e.salles[0], k = 'salon@' + x.id; assert.deepEqual([x.nom, x.g, x.e, x.c], ['Zoé <i>&', 'jeux', 5, '#d98fa8']); assert.ok(e.pieces.includes(k));
+    await fermer(); assert.match(await p.textContent(`#scene [data-p="${k}"]`), /Zoé <i>&/);
+    await p.click(`#scene [data-p="${k}"]`); await p.click('[data-ici]'); await p.click('[data-modele="Valises"]'); await p.click('#bOk'); await p.waitForSelector('[data-prend]'); assert.match(await p.textContent('#feuille'), /Zoé <i>&/); await o.maison();
+    // la redessiner garde ce qui y est, la retirer est refusé
+    await chez(); await p.click(`[data-piece="${k}"]`); await p.click('[data-genre=atelier]'); await p.click('[data-etage="0"]'); await p.click('#bLieu'); k = 'garage@' + x.id; e = await o.lu(); assert.equal(e.objets[0].piece, k); assert.equal(e.salles[0].e, 0);
+    await p.click(`[data-piece="${k}"]`); await p.click('[data-otelieu]'); await o.message('y est rangé'); await p.click('.page.vue .ferme');
+    // une pièce de base se renomme, se colore, se déplace, et retrouve son nom d'origine
+    await p.click('[data-piece=salon]'); await p.fill('#fLieu', 'Séjour'); await p.click('[data-mur="#8a9f68"]'); await p.click('[data-decale="1"]'); assert.equal(await p.inputValue('#fLieu'), 'Séjour'); await p.click('#bLieu'); await fermer();
+    e = await o.lu(); x = e.retouches.find(q => q.id === 'salon'); assert.deepEqual([x.nom, x.c, x.r], ['Séjour', '#8a9f68', 1]);
+    const ou = q => p.locator(`#scene [data-p=${q}]`).evaluate(n => n.getBBox().x); assert.ok(await ou('salon') > await ou('cuisine')); assert.match(await p.textContent('#scene [data-p=salon]'), /Séjour/);
+    // neuf pièces au même étage : personne ne dépasse, tout le monde s'allume
+    await chez(); for (let i = 0; i < 6; i++) { await p.click('[data-creer=salle]'); await p.fill('#fLieu', 'Chambre ' + i); await p.click('#bLieu'); } assert.ok(await p.locator('.devant .fen').count() >= 5); await fermer(); assert.equal(await p.locator('#scene .piece').count(), (await o.lu()).pieces.length); await o.voir('scene');
+    // couleurs au choix
+    await chez(); if (!await p.isVisible('[data-libre=toit]')) await p.click('.devant [data-amenage]'); await libre('[data-libre=facade]', '#123456'); await p.click('[data-toit=mousse]'); await o.voir('couleurs'); e = await o.lu(); assert.equal(e.facade, '#123456'); assert.equal(e.toit, 'mousse');
+    await p.reload(); await p.waitForSelector('#scene .piece'); assert.deepEqual((await o.lu()).salles, e.salles);
+    // une sauvegarde abîmée ne casse rien
+    await p.evaluate(() => { const s = JSON.parse(localStorage['ouJeLaiMis.v1']); s.facade = 'url(x)'; s.salles.push({ id: 'zz', nom: 'A', g: 'constructor' }, null); s.salles[0].c = '"><img>'; s.salles[0].e = 'toString'; s.retouches.push({ id: 'nimporte', nom: 'x' }, 4); localStorage['ouJeLaiMis.v1'] = JSON.stringify(s); });
+    await p.reload(); await p.waitForSelector('#scene .piece'); await p.click('#bChez'); await p.click('[data-piece=salon]'); await p.click('#bLieu'); e = await o.lu(); assert.equal(e.salles.length, 7); assert.equal(e.salles[0].c, null); assert.equal(e.salles[0].e, 1); assert.equal(e.facade, null); assert.equal(e.retouches.some(q => q.id === 'nimporte'), false); assert.equal(e.objets[0].piece, k);
+  },
+  async piecesCompte(p, o, c) {
+    // les pièces créées et retouchées suivent le compte ; un appareil resté en 1.4 ne les perd pas
+    const mail = `pieces-${p.viewportSize().width}@exemple.fr`, serveur = () => SB.compte(mail), calme = () => p.waitForTimeout(1700), revenir = p => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const connecter = async (p, o) => { if (!await p.isVisible('#chez')) await p.click('#bChez'); await p.click('#chez [data-page=pCompte]'); await p.fill('#fMail', mail); await p.click('#bMail'); await p.fill('#fCode', '123456'); await p.click('#bValide'); await o.message('Te voilà connecté'); };
+    await p.click('#bChez'); await p.click('[data-creer=salle]'); await p.fill('#fLieu', 'Dressing'); await p.click('[data-genre=dressing]'); await p.click('#bLieu'); await p.click('[data-piece=salon]'); await p.fill('#fLieu', 'Séjour'); await p.click('#bLieu'); await p.click('#pChez > .ferme');
+    const k = 'chambre@' + (await o.lu()).salles[0].id; await p.click(`#scene [data-p="${k}"]`); await p.click('[data-ici]'); await p.click('[data-modele="Valises"]'); await p.click('#bOk'); await p.waitForSelector('[data-prend]'); await o.maison(); await connecter(p, o); await calme();
+    const d = serveur().donnees; assert.equal(d.objets[0].piece, 'chambre'); assert.equal(d.objets[0].chez, k.split('@')[1]); assert.equal(d.salles[0].nom, 'Dressing');
+    await essai.autre(c, async (p2, o2) => {
+      await connecter(p2, o2); await calme(); let x = await o2.lu(); assert.equal(x.salles[0].nom, 'Dressing'); assert.equal(x.objets[0].piece, k); assert.equal(x.retouches[0].nom, 'Séjour');
+      delete serveur().donnees.salles; delete serveur().donnees.retouches; serveur().version++; await revenir(p); await calme(); await revenir(p2); await calme();
+      for (const y of [o, o2]) { x = await y.lu(); assert.equal(x.salles.length, 1); assert.equal(x.retouches.length, 1); assert.equal(x.objets[0].piece, k); assert.ok(x.pieces.includes(k)); } assert.equal(serveur().donnees.salles.length, 1);
+      const v = serveur().version; await revenir(p); await revenir(p2); await calme(); assert.equal(serveur().version, v, 'rien à dire : rien écrit');
+    });
   },
   async maisonsCompte(p, o, c) {
     // les maisons et les lieux suivent le compte, et un appareil resté en 1.4 ne perd rien
