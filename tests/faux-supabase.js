@@ -2,12 +2,12 @@
 const url = 'https://hixtbrwowdwakgfgfudy.supabase.co', comptes = new Map(), entetes = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const uid = mail => '00000000-0000-4000-8000-' + require('crypto').createHash('sha1').update(mail).digest('hex').slice(0, 12);
-const SB = module.exports = { url, coupe: false, compte: mail => comptes.get(uid(mail)),
+const SB = module.exports = { url, coupes: new Set(), couper: (mail, oui) => SB.coupes[oui ? 'add' : 'delete'](uid(mail)), compte: mail => comptes.get(uid(mail)),
   async repondre(r, u) {
     const q = r.request(), rep = (status, json) => r.fulfill({ status, headers: entetes, ...(json === undefined ? {} : { json }) });
     if (q.method() === 'OPTIONS') return rep(200);
-    if (SB.coupe) return r.abort();
     const moi = JSON.parse(Buffer.from((q.headers().authorization || '').split('.')[1] || 'e30', 'base64url')).sub, c = comptes.get(moi), chemin = u.pathname;
+    if (SB.coupes.has(moi)) return r.abort(); // une coupure par compte : les deux tailles d'écran tournent en même temps
     if (chemin === '/auth/v1/otp') return rep(200, {});
     if (chemin === '/auth/v1/verify') {
       const { email, token } = q.postDataJSON(); if (token !== '123456') return rep(403, { code: 'otp_expired', error_code: 'otp_expired', msg: 'Token has expired or is invalid' });

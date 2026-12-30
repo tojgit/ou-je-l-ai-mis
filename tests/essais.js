@@ -321,13 +321,13 @@ const ESSAIS = {
       assert.deepEqual((await o2.lu()).objets.map(x => x.nom).sort(), ['Passeports', 'Tente']); await p2.click('#bCherche'); await p2.waitForSelector('#res img'); await fermer(p2);
       // chacun change une chose sans réseau, puis les deux se retrouvent
       await fermer(p); await revenir(p); await calme(); assert.equal((await o.lu()).objets.length, 2);
-      SB.coupe = true;
+      SB.couper(mail, true);
       const modifier = async (p, nom, f) => { await p.click('#bCherche'); await p.fill('#q', nom); await p.click('#res .rang'); await p.waitForSelector('[data-modif]'); await f(); };
       await modifier(p, 'Passeports', async () => { await p.click('[data-modif]'); await p.fill('#fPrecis', 'Coffre'); await p.click('#bOk'); await o.maison(); });
       await modifier(p2, 'Passeports', async () => { await p2.click('[data-modif]'); await p2.click('#plus summary'); await p2.fill('#fValeur', '86'); await p2.click('#bOk'); await o2.maison(); });
       await modifier(p2, 'Tente', () => p2.click('[data-oter]')); await calme();
       await p.click('#bChez'); await p.click('.devant [data-amenage]'); await p.fill('#fMaison', 'Chez nous'); await p.click('.amenage .plein'); await fermer(p); await calme();
-      SB.coupe = false; await p2.waitForTimeout(5000);
+      SB.couper(mail, false); await p2.waitForTimeout(5000);
       await revenir(p2); await calme(); await revenir(p); await calme(); await revenir(p2); await calme();
       for (const x of [o, o2]) { const l = (await x.lu()).objets; assert.equal(l.length, 1); assert.equal(l[0].precis, 'Coffre'); assert.equal(l[0].valeur, 86); assert.equal(l[0].photo, 1); assert.equal((await x.lu()).nom, 'Chez nous'); }
       // un appareil resté en 1.3 renvoie le compte sans le nom : il n'est pas perdu
