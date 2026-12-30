@@ -39,6 +39,12 @@ essai.autre = async (c, f) => {
 };
 
 const ESSAIS = {
+  async ecran(p, o) { // appli installée sur Android : la place visible fait une barre d'état de moins que 100vh, rien ne doit passer dessous
+    await p.addStyleTag({ content: 'html{height:calc(100% - 47px)!important}' }); const bas = p.viewportSize().height - 47;
+    const dedans = async q => { const b = await p.locator(q).first().boundingBox(); assert(b && b.y >= 0 && b.y + b.height <= bas + .5, `${q} dépasse : ${JSON.stringify(b)}, visible ${bas}`); };
+    await p.waitForTimeout(200); await dedans('#tel'); await dedans('#bCherche'); await dedans('#bRange'); await o.voir('maison');
+    await p.click('#bRange'); await p.fill('#quoi', 'Tente'); await p.keyboard.press('Enter'); await p.waitForTimeout(500); await dedans('#bOk');
+  },
   async rangement(p, o) {
     assert.equal(await p.locator('#scene .piece.on').count(), 0);
     await o.ranger('Passeports', async () => { await p.fill('#fPrecis', 'Deuxième tiroir'); await p.setInputFiles('#f1', PHOTO); await p.click('#cp'); });
