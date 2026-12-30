@@ -88,7 +88,7 @@ header svg.logo{flex:none}
 .grande.pl{position:fixed;inset:0;z-index:20;border-radius:0;aspect-ratio:auto;background:#06151b}
 .vide{color:var(--gris);margin:4px 0 14px}
 /* palette ; le ciel, la maison et les lampes sont ensuite réglés par ciel() selon l'heure */
-:root{--cadre:var(--mur);--cadre2:var(--mur2);--toit:var(--mur);--toit2:var(--mur2);--nomc:#fff;--titre:var(--encre);--sol1:#b98a5e;--sol2:#8d633f}
+:root{--cadre:var(--mur);--facade:var(--cadre);--cadre2:var(--mur2);--toit:var(--mur);--toit2:var(--mur2);--nomc:#fff;--titre:var(--encre);--sol1:#b98a5e;--sol2:#8d633f}
 :root{--ciel:light-dark(#53809a,#07131f);--ciel2:light-dark(#f6bd92,#24506a);--fond:light-dark(#fcf4ee,#101d2b);--carte:light-dark(#fff,#1c2e40);--creux:light-dark(#f1e1d6,#091420);--encre:light-dark(#1b2f43,#f3eee4);--gris:light-dark(#5d6672,#a5b4c2);--mur:light-dark(#1f4a60,#35708a);--mur2:light-dark(#163749,#22506a);--cadre:light-dark(#335a6d,#28495c);--cadre2:light-dark(#24485a,#1b3646);--toit:light-dark(#8e4640,#5d3338);--toit2:light-dark(#6d322f,#44252b);--titre:#fff;--sol1:#a87a52;--sol2:#7d5638}
 header h1{color:var(--titre)}
 #tel{background:linear-gradient(var(--ciel),var(--cielm) 48%,var(--ciel2) 76%)}
@@ -164,6 +164,25 @@ details{margin-top:22px;background:var(--carte);border-radius:20px;padding:0 16p
 .hautE{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-12px 0 -4px}.hautE .quand{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hautE button{flex:none;min-height:44px;font-weight:600;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
 #scene.enq .plaque{opacity:1}#tel #scene.enq .piece :is(.cone,.halo){opacity:var(--f,0);transition:opacity .6s}#tel #scene.enq .piece .nuit{opacity:calc(.9 - var(--f,0)*.9);transition:opacity .6s}#scene.enq .plaque circle,#scene.enq .plaque .num{display:none}
 #tel #scene.enq .piece.sel .halo{animation:cherche 1.8s ease-in-out infinite alternate}@keyframes cherche{to{opacity:.55}}
+/* chez toi : la maison vue de dehors */
+#pChez>.ferme{position:absolute;z-index:2;left:16px;top:calc(14px + env(safe-area-inset-top))}#chez{padding:0;background:var(--fond)}
+.devant{position:relative;padding-top:calc(14px + env(safe-area-inset-top));background:linear-gradient(var(--ciel),var(--cielm) 55%,var(--ciel2) 88%);overflow:hidden}
+.devant h2{display:flex;align-items:center;min-height:46px;padding:0 72px 0 74px;font-size:28px;color:var(--titre);overflow-wrap:anywhere;position:relative;z-index:1}
+.devant .rond{position:absolute;z-index:2;right:16px;top:calc(14px + env(safe-area-inset-top))}
+.devant>svg{display:block;width:100%;height:auto;margin-top:-10px;overflow:visible}
+.jour{filter:brightness(calc(1.12 - var(--voile)*.62))}.clair{fill:color-mix(in oklab,#fff,var(--ciel) 18%)}
+.vitre{fill:var(--vitre)}.fen.on .vitre{fill:#ffd97a}.fen .lueur{fill:url(#ghalo);opacity:0}.fen.on .lueur{opacity:var(--lampes)}
+.queue{transform-origin:0 0;animation:queue 3.6s ease-in-out infinite alternate}@keyframes queue{0%,55%{transform:none}100%{transform:rotate(-24deg)}}
+.dedans{position:relative;margin-top:-26px;border-radius:28px 28px 0 0;background:var(--fond);padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+.salut{font:800 23px/1.15 Gabarito,sans-serif;margin:0}.salut+.vide{margin:5px 0 16px;line-height:1.4}
+.amenage{background:var(--carte);border-radius:22px;padding:16px;margin-bottom:16px}.amenage .champ{background:var(--fond)}.amenage .plein{width:100%;margin-top:16px}
+.teintes{display:flex;justify-content:space-between;gap:6px}.teintes button{width:44px;height:44px;border-radius:50%;border:4px solid var(--carte);box-shadow:0 0 0 1.5px var(--creux)}.teintes [aria-pressed=true]{box-shadow:0 0 0 3.5px var(--lampe)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo button{background:var(--carte);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}.duo svg{display:block;width:100%;height:96px}.duo span{padding:11px 14px 14px;line-height:1.3}.duo b{display:block;font:700 18px/1.2 Gabarito,sans-serif}.duo small{color:var(--gris);font-size:14px}
+.piecettes .tuile{border:2px solid var(--carte);font:700 15px/1.15 Gabarito,sans-serif}.piecettes .tuile svg{aspect-ratio:1.4;border-radius:15px 15px 0 0}.piecettes .tuile span{padding:7px 4px 8px}
+.piecettes .tuile i{left:auto;right:5px;top:5px;background:var(--lampe);color:#12323c;font:700 13px/20px Figtree,sans-serif;min-width:22px;padding:1px 6px}
+.piecettes [aria-pressed=false]{background:none;border:2px dashed color-mix(in srgb,var(--gris) 55%,transparent);color:var(--gris)}.piecettes [aria-pressed=false] svg{opacity:.3;filter:grayscale(.6)}.piecettes [aria-pressed=false] i{background:var(--creux);color:var(--encre)}
+.vignuit{fill:#0a222b;opacity:.5}.vigcone{fill:url(#gcone);opacity:.8}
+.menu .lig{min-height:68px}.menu .vig{width:46px;height:46px;border-radius:13px}
 /* encoches et barre de gestes */
 header{padding-top:calc(16px + env(safe-area-inset-top))}.tete{padding-top:calc(14px + env(safe-area-inset-top))}#retour{top:calc(16px + env(safe-area-inset-top))}
 #dock{padding-bottom:calc(16px + env(safe-area-inset-bottom))}.pied{padding-bottom:calc(18px + env(safe-area-inset-bottom))}#mot{top:calc(18px + env(safe-area-inset-top))}#mot:not(.vue):not(.bas){transform:translate(-50%,-160px)}
@@ -201,7 +220,7 @@ header{padding-top:calc(16px + env(safe-area-inset-top))}.tete{padding-top:calc(
 <section class="page" id="pInst"><div class="tete"><button class="rond ferme" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Installer l'appli</h2></div><div class="corps" id="inst"></div></section>
 <section class="page" id="pSauve"><div class="tete"><button class="rond ferme" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Sauvegarde</h2></div><div class="corps" id="sauve"></div></section>
 <section class="page" id="pCompte"><div class="tete"><button class="rond ferme" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Ton compte</h2></div><div class="corps" id="compte"></div></section>
-<section class="page" id="pChez"><div class="tete"><button class="rond ferme" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Chez toi</h2></div><div class="corps" id="chez"></div></section>
+<section class="page" id="pChez" aria-label="Ta maison"><button class="rond ferme" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="corps" id="chez"></div></section>
 <div id="mot" role="status"></div>
 </main>
 <script>
@@ -273,9 +292,11 @@ const LISTE=[
 ['Santé',[['Trousse de secours','carnet','sdb','pansement'],['Thermomètre','carnet','sdb','fievre'],['Ordonnances','ticket','bureau','medecin'],['Lunettes de rechange','trousse','chambre','']]],
 ['Précieux',[['Bijoux','bijou','chambre','bague collier or',1],['Montre','bijou','chambre','',1],['Albums photo','photo','salon','souvenir'],['Lettres et souvenirs','doc','grenier','']]],
 ['Enfants',[['Doudou de rechange','jouet','chambre','peluche'],['Vêtements pour plus tard','valise','grenier','habits bebe'],['Jouets de côté','jouet','grenier','jeux'],['Livres d\'enfant','livret','grenier','']]]];
+/* couleurs de façade au choix : [nom, couleur], la première est celle d'origine et suit seule l'heure */
+const FACADES={canard:['Bleu canard',''],brique:['Brique','#8a3b2c'],sapin:['Vert sapin','#2f5a45'],lavande:['Lavande','#5b4f7d'],ocre:['Ocre','#a3661b'],rose:['Vieux rose','#94485f']};
 const LIEUX=['voiture','parents','box'];
-const VERSION='1.3.0',CLE='ouJeLaiMis.v1',DEF=['grenier','chambre','sdb','bureau','salon','cuisine','entree','cave','garage','voiture','parents'];
-const neuf=()=>({v:3,objets:[],pieces:DEF.slice(),mode:'auto',perso:[],cartons:[],amis:[],masques:[],code:null});
+const VERSION='1.4.0',CLE='ouJeLaiMis.v1',DEF=['grenier','chambre','sdb','bureau','salon','cuisine','entree','cave','garage','voiture','parents'];
+const neuf=()=>({v:3,objets:[],pieces:DEF.slice(),mode:'auto',perso:[],cartons:[],amis:[],masques:[],code:null,nom:null,facade:null});
 /* ne garde d'une sauvegarde (téléphone ou fichier) que ce que l'appli comprend ; null si ce n'en est pas une */
 const DESSIN=k=>Object.hasOwn(ILLU,k)?k:'boite',PHOTO=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 function lire(s){if(!s||typeof s!=='object'||!Array.isArray(s.objets)||!Array.isArray(s.pieces))return null;
@@ -293,6 +314,7 @@ function lire(s){if(!s||typeof s!=='object'||!Array.isArray(s.objets)||!Array.is
  r.pieces=[...new Set(s.pieces.filter(p).concat(r.objets.map(o=>o.piece),r.cartons.map(c=>c.piece)))];if(!r.pieces.some(k=>!estAilleurs(k)))r.pieces.push('salon');
  r.perso=(Array.isArray(s.perso)?s.perso:[]).filter(m=>Array.isArray(m)&&txt(m[0],60)&&p(m[2])).map(m=>[txt(m[0],60),DESSIN(m[1]),m[2],'']);
  r.amis=T(s.amis,8);r.masques=T(s.masques,20);r.mode=['auto','clair','sombre'].includes(s.mode)?s.mode:'auto';r.code=/^\d{4}$/.test(s.code)?s.code:null;
+ r.nom=typeof s.nom==='string'?s.nom.slice(0,28):null;r.facade=Object.hasOwn(FACADES,s.facade)?s.facade:null;
  if(!r.code)r.objets.forEach(o=>o.secret=false);return r}
 let S;try{S=lire(JSON.parse(localStorage.getItem(CLE)))}catch(e){}
 S=S||neuf();
@@ -361,7 +383,7 @@ function maison(P,mini){const haut=P.gr?112:22;
  let o=DEFS+`<g class="nid">${decor(P)}`;
  o+=`<g class="astre">${[0,1].map(i=>`<circle class="fumee" cx="277" cy="-6" r="${7+i*2}" fill="#fff" opacity="0"/>`).join('')}</g>`;
  o+=fx(`<rect x="263" y="${P.gr?6:0}" width="27" height="70" fill="var(--toit2)"/><rect x="258" y="${P.gr?0:-6}" width="37" height="10" rx="2" fill="var(--toit)"/>`,3);
- o+=fx(`<rect x="${X-10}" y="${haut}" width="${L+20}" height="${P.bas-haut+2}" rx="4" fill="var(--cadre)"/>`,4);
+ o+=fx(`<rect x="${X-10}" y="${haut}" width="${L+20}" height="${P.bas-haut+2}" rx="4" fill="var(--facade)"/>`,4);
  o+=`<rect x="${X-10}" y="${haut}" width="${L+20}" height="${P.bas-haut}" fill="url(#mbrique)"/>`;
  if(P.gr){o+=fx(`<path d="M-9 137 180-8l189 145-7 5H-2z" fill="var(--toit)" />`,4);o+=`<path d="M2 129 180-7l178 136" fill="none" stroke="var(--toit2)" stroke-width="6.500" stroke-dasharray="11 2.500"/><path d="M-2 134h364" stroke="var(--cadre2)" stroke-width="3"/>`}
  else o+=fx(`<rect x="-2" y="13" width="364" height="16" rx="5" fill="var(--toit)"/>`,4);
@@ -631,15 +653,67 @@ function editer(){$('tCartons').textContent='Carton '+K.n;const l=S.objets.filte
  $('cartons').innerHTML=`<span class="lab">Où va-t-il ?</span><div class="puces" style="margin:0">${S.pieces.map(k=>`<button class="lien ${k===K.piece?'ok':''}" data-arrivee="${k}">${PIECES[k].n}</button>`).join('')}</div><span class="lab">Dedans</span><div class="bloc">${l.map(o=>`<button class="lig" role="checkbox" aria-checked="${K.objs.includes(o.id)}" data-dedans="${o.id}"><span><b>${esc(nomC(o))}</b><small>${PIECES[o.piece].n}</small></span>${COCHE}</button>`).join('')||'<p class="vide" style="padding:14px 0 1px">Aucun objet à emballer.</p>'}</div>${K.neuf?'':`<button class="lien r" style="margin-top:14px" data-defaire="${K.id}">${ic('bin')}Annuler ce carton</button>`}`;piedCarton()}
 const piedCarton=()=>{const ok=K.piece&&K.objs.length;$('cartonsPied').innerHTML=`<button class="plein j" id="bCarton" ${ok?'':'disabled'}>${!K.piece?'Choisis la pièce d\'arrivée':!K.objs.length?'Coche ce que tu y mets':'Fermer le carton'}</button>`};
 const annulable=(t,f)=>{const av=JSON.stringify(S);f();garder();dessiner();mot(t,'Annuler',()=>{S=JSON.parse(av);garder();dessiner();const h=pile[pile.length-1];if(RENDU[h])RENDU[h]()})};
-/* ---- chez toi ---- */
-function chez(){const l=chiffres(),puce=k=>`<button class="lien ${S.pieces.includes(k)?'ok':''}" aria-pressed="${S.pieces.includes(k)}" data-piece="${k}">${PIECES[k].n}</button>`,K0=Object.keys(PIECES);
- $('chez').innerHTML=`<div class="bloc"><button class="lig fl" data-page="pInv"><span><b>Inventaire</b><small>${l.length?`${l.length} objets, ${euro(somme(l))}`:'Valeurs et factures, pour l\'assurance'}</small></span></button><button class="lig fl" data-page="pCartons"><span><b>Je déménage</b><small>${S.cartons.length?`${S.cartons.length} carton${S.cartons.length>1?'s':''} en route`:'Chaque carton, son contenu, sa pièce'}</small></span></button></div>
- <div class="bloc" style="margin-top:12px"><button class="lig fl" data-page="pCompte"><span><b>${moi?'Ton compte':'Me connecter'}</b><small style="overflow-wrap:anywhere">${moi?esc(moi.email||''):lireC()?'Tu es déconnecté':'Tes objets sur tous tes appareils'}</small></span></button><button class="lig fl" data-page="pSauve"><span><b>Sauvegarde</b><small>Dans un fichier que tu gardes</small></span></button>${S.code?'<button class="lig fl" data-changecode><span><b>Code des objets discrets</b><small>Le changer</small></span></button>':''}${installee()?'':'<button class="lig fl" data-page="pInst"><span><b>Installer l\'appli</b><small>Sur ton écran d\'accueil, même sans réseau</small></span></button>'}</div>
- <span class="lab">Tes pièces</span><div class="puces" style="margin:0">${K0.filter(k=>!estAilleurs(k)).map(puce).join('')}</div>
- <span class="lab">Ailleurs</span><div class="puces" style="margin:0">${K0.filter(estAilleurs).map(puce).join('')}</div>
+/* ---- chez toi : la maison vue de dehors, une fenêtre par pièce, puis les réglages ---- */
+let amenage=false;/* le petit panneau « nom et façade » est ouvert */
+const saison=(d=new Date())=>['hiver','printemps','ete','automne'][Math.floor((d.getMonth()+1)%12/3)],fetes=(d=new Date())=>d.getMonth()===11||d.getMonth()===0&&d.getDate()<7;
+/* une fenêtre : allumée si la pièce a un objet, rideaux de la couleur de la pièce, jardinière de saison */
+function fenetre(k,x,y,w,h){const on=dans(k).length>0,s=saison(),l=x-w/2,c=PIECES[k].c,fl={hiver:['#f4f7f5','#b8402f'],printemps:['#f3a7b5','#f7dc6f'],ete:['#d8432f','#f08a5d'],automne:['#e08a2c','#b5502a']}[s];
+ let j=`<rect x="${l-3}" y="${y+h+1}" width="${w+6}" height="5" rx="1.500" fill="#6b4a3a"/>`;for(let i=0;i<w/5;i++)j+=`<circle cx="${l+i*5+1.5}" cy="${y+h-i%2}" r="2.800" fill="#4f8a5a"/><circle cx="${l+i*5+1.5}" cy="${y+h-1.5-i%2}" r="1.500" fill="${fl[i%2]}"/>`;
+ return`<g class="fen ${on?'on':''}" data-f="${k}"><circle class="lueur" cx="${x}" cy="${y+h/2}" r="${w*1.05}"/><rect class="clair" x="${l-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="2"/><rect class="vitre" x="${l}" y="${y}" width="${w}" height="${h}"/><path d="M${l} ${y}h${w*.3}q-1 ${h*.6}-${w*.3} ${h*.85}zM${l+w} ${y}h${-w*.3}q1 ${h*.6} ${w*.3} ${h*.85}z" fill="${c}" opacity=".85"/><path d="M${x} ${y}v${h}M${l} ${y+h*.42}h${w}" stroke="#fff" stroke-width="1.800" opacity=".9"/><g class="jour">${j}</g></g>`}
+function devant(){const on=k=>S.pieces.includes(k),lit=k=>dans(k).length>0,s=saison(),noel=fetes(),haut=['chambre','sdb','bureau','enfant'].filter(on),annexe=on('garage')||on('buanderie'),fen=(k,c,d)=>`<g class="fen ${lit(k)?'on':''}" data-f="${k}">${d}</g>`;
+ let e='';for(let i=0;i<34;i++)e+=`<circle cx="${Math.abs(Math.sin(i*12.9898)*43758.5)%392}" cy="${Math.abs(Math.sin(i*78.233)*12543.1)%120-45}" r="${.8+i%3*.4}" fill="#fff"/>`;
+ /* fond : ciel, collines, « chez les parents » et le box au loin */
+ let o=`<g style="opacity:var(--etoiles)">${e}</g><g transform="translate(20 84)"><g style="transform:translate(var(--sx),var(--sy));opacity:var(--so)"><circle r="42" fill="url(#ghalo)"/><circle r="15" style="fill:var(--soleil)"/></g><g style="transform:translate(var(--lx),var(--ly));opacity:var(--lo)"><circle r="34" fill="url(#ghalo)" opacity=".7"/><circle r="14" fill="#fdf0c8"/><circle cx="-5" cy="-3" r="3" fill="#e8d7a4"/><circle cx="4" cy="5" r="2.200" fill="#e8d7a4"/></g></g>
+ <g style="fill:var(--nuage);opacity:var(--nuages)"><path transform="translate(-14 62) scale(.6)" d="M30-20h62a11 11 0 0 0-9-18 18 18 0 0 0-33-5 13 13 0 0 0-20 23z"/><path transform="translate(300 104) scale(.5)" d="M30-20h62a11 11 0 0 0-9-18 18 18 0 0 0-33-5 13 13 0 0 0-20 23z"/></g>
+ <path d="M0 240V142Q70 98 150 134T300 122T392 134V240z" fill="var(--c1)"/><path d="M0 240V170Q60 148 130 166T392 160V240z" fill="var(--c2)"/>`;
+ if(on('parents'))o+=fen('parents','',`<path d="M24 158v-20l15-13 15 13v20z" fill="var(--cadre)"/><path d="M20 140l19-17 19 17z" fill="var(--toit)"/><circle class="lueur" cx="39" cy="148" r="17"/><rect class="vitre" x="34" y="143" width="10" height="9"/>`);
+ if(on('box'))o+=fen('box','',`<path d="M66 160v-17h24v17z" fill="var(--cadre2)"/><circle class="lueur" cx="78" cy="153" r="14"/><rect class="vitre" x="70" y="148" width="16" height="12"/><path d="M70 151h16M70 154h16M70 157h16" stroke="#0a222b" stroke-width="1" opacity=".45"/>`);
+ o+=[[8,60],[108,74],[372,82]].map(([x,h])=>pin(x,184,h,'var(--c3)')).join('')+`<path d="M0 260V188Q90 178 196 184T392 182V260z" fill="var(--pre)"/>`;
+ /* l'arbre du jardin change avec la saison */
+ const feuille={printemps:['#f0a9b8','#f7cbd3'],ete:['#4f8f56','#6bab62'],automne:['#d57a2c','#e9a53c']}[s];
+ o+=`<g class="jour" transform="translate(92 194)"><path d="M-3 0q3-26-1-44M-1-26q-12-7-16-20M0-32q10-5 14-17" fill="none" stroke="#5a3f35" stroke-width="5" stroke-linecap="round"/>${feuille?`<circle cx="-14" cy="-50" r="16" fill="${feuille[0]}"/><circle cx="12" cy="-52" r="17" fill="${feuille[0]}"/><circle cx="-2" cy="-64" r="17" fill="${feuille[1]}"/>`:'<path d="M-5-45h4M-20-47l6-1M10-50l6-1" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>'}</g>`;
+ /* la maison */
+ o+=`<path d="M290 200l24 0M100 199h196" stroke="#0a222b" stroke-width="7" opacity=".18" stroke-linecap="round"/><g class="fumees"><circle class="fumee" cx="247" cy="22" r="6" fill="#fff" opacity="0"/><circle class="fumee" cx="247" cy="22" r="8" fill="#fff" opacity="0"/></g><path d="M238 28h17v40h-17z" fill="var(--toit2)"/><path d="M235 24h23v7h-23z" fill="var(--toit)"/>`;
+ if(annexe)o+=`<path d="M286 146h84v54h-84z" fill="var(--facade)"/><path d="M286 146h84v54h-84z" fill="url(#mbrique)"/><path d="M286 146h7v54h-7z" fill="#0a222b" opacity=".2"/><path d="M283 140h92v8h-92z" fill="var(--toit)"/>`;
+ o+=`<path d="M106 200V92L196 32l90 60v108z" fill="var(--facade)"/><path d="M106 200V92L196 32l90 60v108z" fill="url(#mbrique)"/><path d="M106 143h180" stroke="#fff" stroke-width="2.500" opacity=".22"/><path d="M94 99L196 29l102 70" fill="none" stroke="var(--toit)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M94 103L196 33l102 70" fill="none" stroke="var(--toit2)" stroke-width="4" stroke-dasharray="9 2.500"/>`;
+ if(s==='hiver')o+=`<path class="clair" d="M88 96L196 21l108 75q-3 6-9 3-5 1-8-4-5 1-9-6-6 1-9-6-6 0-9-6L196 35l-62 42q-4 7-9 6-3 6-9 6-3 6-8 6-5 7-10 3-7 3-10-2z"/>${annexe?'<path class="clair" d="M283 141q0-6 6-6h80q6 0 6 6-4 4-9 1-6 4-12 0-7 4-14 0-8 3-14 0-7 4-13 0-8 4-15 0-7 3-15-1z"/>':''}`;
+ if(on('grenier'))o+=fen('grenier','',`<circle class="lueur" cx="196" cy="72" r="25"/><circle class="clair" cx="196" cy="72" r="14"/><circle class="vitre" cx="196" cy="72" r="11"/><path d="M196 61v22M185 72h22" stroke="#fff" stroke-width="1.800" opacity=".9"/>`);
+ const pas=172/Math.max(1,haut.length);haut.forEach((k,i)=>o+=fenetre(k,110+pas*(i+.5),104,haut.length>3?24:28,24));
+ if(on('cuisine'))o+=fenetre('cuisine',138,157,32,22);if(on('salon'))o+=fenetre('salon',250,157,40,22);
+ /* la porte : l'imposte s'allume avec l'entrée */
+ o+=fen('entree','',`<circle class="lueur" cx="196" cy="160" r="26"/><path class="clair" d="M178 200v-37q0-14 18-14t18 14v37z"/><path class="vitre" d="M182 162q1-9 14-9t14 9z"/>`)+`<g class="jour"><path d="M182 165h28v35h-28z" fill="#c9604c"/><path d="M186 169h8v11h-8zM198 169h8v11h-8zM186 184h8v12h-8zM198 184h8v12h-8z" fill="#9e402f"/><circle cx="206" cy="182" r="1.900" fill="#f4c343"/>${noel?'<circle cx="196" cy="175" r="7" fill="none" stroke="#3f7a5c" stroke-width="4.500"/><path d="M196 182l-4 5M196 182l4 5" stroke="#f4c343" stroke-width="2"/><circle cx="191" cy="172" r="1.300" fill="#f4c343"/><circle cx="201" cy="173" r="1.300" fill="#fff"/><circle cx="196" cy="168" r="1.300" fill="#f4c343"/>':''}</g>`;
+ if(on('cave'))o+=fen('cave','',[128,264].map(x=>`<circle class="lueur" cx="${x}" cy="195" r="13"/><path class="clair" d="M${x-12} 200q0-10 12-10t12 10z"/><path class="vitre" d="M${x-9} 200q0-7 9-7t9 7z"/>`).join(''));
+ if(on('garage')){const x=on('buanderie')?321:304,w=on('buanderie')?44:54;o+=fen('garage','',`<circle class="lueur" cx="${x+w/2}" cy="166" r="24"/><path class="clair" d="M${x} 158h${w}v42h${-w}z"/><path class="vitre" d="M${x+4} 162h${w-8}v8h${-w+8}z"/><path d="M${x+4} 177h${w-8}M${x+4} 185h${w-8}M${x+4} 193h${w-8}M${x+w/2} 162v8" stroke="#0a222b" stroke-width="1.500" opacity=".28"/>`)}
+ if(on('buanderie'))o+=fen('buanderie','',`<circle class="lueur" cx="${on('garage')?306:328}" cy="171" r="17"/><circle class="clair" cx="${on('garage')?306:328}" cy="171" r="9.500"/><circle class="vitre" cx="${on('garage')?306:328}" cy="171" r="7"/>`);
+ if(noel)o+=`<path d="M103 100Q120 104 128 86Q148 88 154 69Q172 70 179 53Q194 60 213 53Q220 70 238 69Q244 88 264 86Q272 104 289 100" fill="none" stroke="#12323c" stroke-width="1.200"/>${[[112,100],[128,86],[143,82],[154,69],[169,65],[179,53],[196,57],[213,53],[223,65],[238,69],[249,82],[264,86],[280,100]].map(([x,y],i)=>`<circle cx="${x}" cy="${y+3}" r="2.700" fill="${['#ffd97a','#ff8a6b','#9ed9c0'][i%3]}"/>`).join('')}`;
+ /* devant : l'allée, la boîte aux lettres, la voiture et le chat */
+ o+=`<path d="M182 200h28q6 26 40 60H142q34-34 40-60z" fill="color-mix(in oklab,var(--pre),#f1dfc0 52%)"/><path d="M178 199h36v4h-36z" class="clair"/><g class="jour" transform="translate(-86 41) scale(.8)"><path d="M233 200h4v22h-4z" fill="#5a3f35"/><path d="M223 191q0-8 8-8h15q7 0 7 8v12h-30z" fill="#f4c343"/><path d="M223 191q0-8 8-8t8 8v12h-16z" fill="#d9a62c"/><path d="M226 193h10" stroke="#5a3f35" stroke-width="2"/><path d="M247 190v-11h7v5h-5" fill="#c9604c" stroke="#c9604c" stroke-width="1.500"/></g>`;
+ if(on('voiture'))o+=fen('voiture','',`<g transform="translate(-4 -7)"><circle class="lueur" cx="82" cy="207" r="20"/><g class="jour"><path d="M8 212q-1-13 11-14l10-13q3-4 8-4h20q5 0 9 5l9 12q11 1 11 12v4H8z" fill="#cf5f49"/><path d="M27 198l7-10h10v10zM48 198v-10h8q3 0 5 3l5 7z" fill="#d9eef0"/><circle cx="24" cy="214" r="7.500" fill="#22292c"/><circle cx="24" cy="214" r="3" fill="#dfe3dc"/><circle cx="69" cy="214" r="7.500" fill="#22292c"/><circle cx="69" cy="214" r="3" fill="#dfe3dc"/></g><rect class="vitre" x="81" y="203" width="5" height="6" rx="2"/></g>`);
+ o+=`<g class="jour" transform="translate(${annexe?'346 136':'312 211'})"><g class="queue"><path d="M8-3q12 0 12-9" fill="none" stroke="#2b2430" stroke-width="3.500" stroke-linecap="round"/></g><path d="M-9 0q-2-17 7-19 13 1 13 19z" fill="#2b2430"/><path d="M-12-27l1-8 5 4h5l5-4 1 8q0 9-8.500 9T-12-27z" fill="#2b2430"/><path d="M-6 0q-1-8 3-11 4 3 3 11z" fill="#f3eee4"/><circle cx="-6.500" cy="-26" r="1.500" fill="#ffd97a"/><circle cx="-.5" cy="-26" r="1.500" fill="#ffd97a"/></g>`;
+ return`<svg viewBox="0 0 392 246" role="img" aria-label="Ta maison vue de dehors, ${eclairees().length} pièce${eclairees().length>1?'s':''} éclairée${eclairees().length>1?'s':''}">${o}</svg>`}
+const eclairees=()=>S.pieces.filter(k=>dans(k).length);
+/* une pièce en petit : ses murs, ses meubles, sa lampe */
+function piecette(k){const p=PIECES[k],n=dans(k).length;return`<svg viewBox="-58 -72 116 83" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-80-80H80V20H-80z" fill="${p.c}"/>${MOTIFS[k]?`<path d="M-80-80H80V20H-80z" fill="url(#m${MOTIFS[k]})"/>`:''}<path d="M-80-6H80v26H-80z" fill="${['sdb','cuisine','buanderie'].includes(k)?'#d9d2c0':['cave','garage','box'].includes(k)?'#8d8a84':'#a87a52'}"/>${fx(p.m)}${n?'':'<path class="vignuit" d="M-80-80H80V20H-80z"/>'}${n?'<path class="vigcone" d="M-8-59H8L40 12h-80z"/><circle cy="-58" r="26" fill="url(#ghalo)"/>':''}<path d="M0-80v14" stroke="${ENCRE}" stroke-width="1.500"/><path d="M-11-58q0-11 11-11t11 11z" fill="${n?'#f4c343':'#8fa1a5'}"/></svg>`}
+/* un objet rangé depuis longtemps, un autre chaque jour */
+function souvenir(){const l=S.objets.filter(o=>!cache(o)&&!o.sorti&&!cartonDe(o)&&Date.now()-o.date>6048e5).sort((a,b)=>a.date-b.date);if(!l.length||S.objets.length<3)return'';const o=l[Math.floor(Date.now()/864e5)%Math.min(6,l.length)];
+ return`<span class="lab">Tu t'en souviens ?</span><button class="rang" data-o="${o.id}" style="margin:0"><span class="vig">${img(o)}</span><span style="flex:1"><b>${esc(o.nom)}</b><small>${PIECES[o.piece].n}, ${quand(o.date)}</small></span></button>`}
+const COFFRE=F('#7888b3','<path d="M0 62h80v18H0z" fill="#56658f"/><rect x="15" y="17" width="50" height="46" rx="6" fill="#24434e"/><rect x="21" y="23" width="38" height="34" rx="3" fill="#2f7a87"/><circle cx="40" cy="40" r="10" fill="none" stroke="#f4c343" stroke-width="4"/><path d="M40 26v8M40 46v8M26 40h8M46 40h8" stroke="#f4c343" stroke-width="3.500"/>');
+function chez(){const l=chiffres(),n=S.objets.length,sortis=S.objets.filter(o=>o.sorti).length,ec=eclairees().length,h=new Date().getHours(),K0=Object.keys(PIECES),s=x=>x>1?'s':'';
+ const tuile=k=>{const la=S.pieces.includes(k),n=dans(k).length;return`<button class="tuile" aria-pressed="${la}" data-piece="${k}" aria-label="${PIECES[k].n}${n?`, ${n} objet${s(n)}`:''}">${piecette(k)}${la?n?`<i>${n}</i>`:'':'<i>+</i>'}<span>${PIECES[k].n}</span></button>`};
+ const ligne=(a,d,t,p)=>`<button class="lig fl" ${a}><span class="vig" style="flex:none"><svg viewBox="0 0 80 80" aria-hidden="true">${d}</svg></span><span class="t"><b>${t}</b><small style="overflow-wrap:anywhere">${p}</small></span></button>`,carte=(p,mur,sol,d,t,x)=>`<button data-page="${p}"><svg viewBox="-26 6 132 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background:${mur}"><path d="M-90 ${d.includes('M0 60h80')?60:62}h260v42H-90z" fill="${sol}"/>${d}</svg><span><b>${t}</b><small>${x}</small></span></button>`;
+ $('chez').innerHTML=`<div class="devant"><h2 id="nomMaison">${esc(S.nom||'Chez toi')}</h2><button class="rond" data-amenage aria-label="Changer le nom et la façade" aria-expanded="${amenage}"><svg viewBox="0 0 24 24">${I.edit}</svg></button>${devant()}</div>
+ <div class="dedans">${amenage?`<div class="amenage"><label class="lab" for="fMaison">Le nom de ta maison</label><input class="champ" id="fMaison" value="${esc(S.nom||'')}" placeholder="Chez les Martin" maxlength="28" autocomplete="off" enterkeyhint="done"><span class="lab">Sa façade</span><div class="teintes">${Object.entries(FACADES).map(([k,[t,c]])=>`<button data-facade="${k}" aria-label="${t}" aria-pressed="${(S.facade||'canard')===k}" style="background:${c||'#335a6d'}"></button>`).join('')}</div><button class="plein" data-amenage>Terminé</button></div>`:''}
+ <p class="salut">${h<6||h>21?'Bonne nuit':h<18?'Bonjour':'Bonsoir'}. ${n?`${n} objet${s(n)} noté${s(n)}${sortis?`, ${sortis===n?'tous sortis':`dont ${sortis} sorti${s(sortis)}`}`:''}.`:'Tout est encore éteint.'}</p>
+ <p class="vide">${!n?'Range un premier objet, sa fenêtre s\'allumera.':ec?`${ec} fenêtre${s(ec)} allumée${s(ec)}, une par pièce occupée.`:'Tes objets voyagent dans leurs cartons.'}</p>
+ ${S.nom||amenage?'':`<button class="plein l" style="width:100%;margin-bottom:16px" data-amenage>${ic('edit')}Donner un nom à ta maison</button>`}
+ <div class="duo">${carte('pInv','#24646f','#17505e',ill('ticket'),'Inventaire',l.length?`${l.length} objet${s(l.length)}, ${euro(somme(l))}`:'Valeurs et factures, pour l\'assurance')}${carte('pCartons','#b9d9d8','#8fb9b8',ill('boite'),'Je déménage',S.cartons.length?`${S.cartons.length} carton${s(S.cartons.length)} en route`:'Chaque carton, son contenu, sa pièce')}</div>
+ ${souvenir()}
+ <span class="lab">Tes pièces</span><div class="tuiles piecettes">${K0.filter(k=>!estAilleurs(k)).map(tuile).join('')}</div>
+ <span class="lab">Ailleurs</span><div class="tuiles piecettes">${K0.filter(estAilleurs).map(tuile).join('')}</div>
+ <span class="lab">Réglages</span><div class="bloc menu">${ligne('data-page="pCompte"',ill('clef'),moi?'Ton compte':'Me connecter',moi?esc(moi.email||''):lireC()?'Tu es déconnecté':'Tes objets sur tous tes appareils')}${ligne('data-page="pSauve"',COFFRE,'Sauvegarde','Dans un fichier que tu gardes')}${S.code?ligne('data-changecode',ill('secret'),'Code des objets discrets','Le changer'):''}${installee()?'':ligne('data-page="pInst"',ill('telephone'),'Installer l\'appli','Sur ton écran d\'accueil, même sans réseau')}</div>
  <span class="lab">Apparence</span><div class="seg">${['auto','clair','sombre'].map(m=>`<button data-mode="${m}" class="${S.mode===m?'ok':''}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
   <p class="note" style="margin-top:8px">En Auto, l'appli est claire le jour et sombre la nuit. Le décor suit toujours l'heure.</p><a class="hub" href="https://tiroirdeshabitudes.com/"><svg width="52" height="20" viewBox="0 0 52 20" aria-hidden="true"><path d="M0 0a20 20 0 0 1 20 20H0z" fill="#1f2a44"/><path d="M11 0a20 20 0 0 1 20 20H11z" fill="#3d5a45"/><path d="M22 0a20 20 0 0 1 20 20H22z" fill="#c9962f"/><path d="M32 0a20 20 0 0 1 20 20H32z" fill="#b98438"/></svg><span><b>Une appli du Tiroir des Habitudes</b><br><small>Découvrir les autres applis</small></span></a>
- <p class="note">${moi?'Tes objets sont sur ce téléphone et dans ton compte.':'Tout reste sur ce téléphone.'} Ni publicité, ni suivi. <a href="confidentialite.html" style="color:inherit">Confidentialité</a></p><p class="note" style="margin-top:6px">Version ${VERSION}</p><button class="lien r" style="margin-top:14px" data-raz>Tout effacer</button>`}
+ <p class="note">${moi?'Tes objets sont sur ce téléphone et dans ton compte.':'Tout reste sur ce téléphone.'} Ni publicité, ni suivi. <a href="confidentialite.html" style="color:inherit">Confidentialité</a></p><p class="note" style="margin-top:6px">Version ${VERSION}</p><button class="lien r" style="margin-top:14px" data-raz>Tout effacer</button></div>`}
 /* ---- installation ---- */
 let invite=null;const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;if(pile[pile.length-1]==='pInst')installer()});addEventListener('appinstalled',()=>{invite=null;if(pile[pile.length-1]==='pInst')reculer();mot('Appli installée')});
@@ -675,6 +749,7 @@ function ciel(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,{lever:l,cou
  P0('--sx',250+95*Math.min(1.05,Math.max(-.05,f))+'px');P0('--sy',arc(f)+'px');P0('--so',Math.max(0,Math.min(1,Math.min(h-l+.4,c+.3-h)*3)).toFixed(2));P0('--lx',250+90*Math.min(1,Math.max(0,g))+'px');P0('--ly',(jour?18:arc(g))+'px');P0('--lo',jour?0:Math.min(1,Math.min(g,1-g)*12).toFixed(2));
  const bas=Math.max(0,1-Math.sin(Math.PI*Math.min(1,Math.max(0,f)))*1.6);P0('--soleil',`color-mix(in oklab,#f0803c ${Math.round(bas*100)}%,#ffd84f)`);P0('--vitre',jour?'#cfe3e6':'#33485a');
  const cc=rvb(a[0]).map((v,q)=>mix(v,rvb(b[0])[q])/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);P0('--titre',.2126*cc[0]+.7152*cc[1]+.0722*cc[2]>.3?'#12323c':'#ffffff');
+ const cf=S.facade&&FACADES[S.facade][1];P0('--facade',cf?`color-mix(in oklab,color-mix(in oklab,var(--cadre) 12%,${cf}),#0a1a26 calc(var(--voile)*60%))`:'var(--cadre)');
  if(S.mode==='auto')R.dataset.mode=h>l-.3&&h<c+.35?'clair':'sombre';
  const cs=a[0]===b[0]?a[0]:'#'+rvb(a[0]).map((v,q)=>Math.round(mix(v,rvb(b[0])[q])).toString(16).padStart(2,'0')).join('');document.querySelector('meta[name=theme-color]').content=cs}
 setInterval(()=>{if(!document.hidden)ciel()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ciel()});
@@ -692,7 +767,9 @@ $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.t
  if(b.id==='bTroisOui'||b.id==='bTroisSuite')return T.pause||trois();if(b.id==='bTroisNon'||b.id==='bTroisStop2')return rentrer();if(b.id==='bTroisStop')return T.pause||finTrois();if(b.id==='bTroisInst')return versInstall();
  if('enquete'in d)return enqueter(d.enquete,d.pour);
  if(b.id==='bCherche'){$('q').value='';$('q').placeholder='Passeport, rallonge…';chercher();page('pCherche');$('q').focus();return}
- if(b.id==='bRange')return choisir();if(b.id==='bChez')return page('pChez');if('premier'in d)return choisir();
+ if(b.id==='bRange')return choisir();if(b.id==='bChez'){amenage=false;page('pChez');$('chez').scrollTop=0;return}
+ if('amenage'in d){amenage=!amenage;chez();if(amenage&&!S.nom)$('fMaison').focus();return}
+ if(d.facade){S.facade=d.facade;garder();ciel();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}if('premier'in d)return choisir();
  if(b.id==='bMail')return envoyerMail();if(b.id==='bValide')return validerCode();if(b.id==='bAutre'){vueC='mail';return compte()}if(b.id==='bDeco')return deconnecter();if(b.id==='bSuppr')return confirmerSuppr();if(b.id==='bGarde')return compte();if(b.id==='bSuppr2')return supprimerCompte();
  if(b.id==='bInst'){const p=invite;invite=null;p.prompt();return}
  if(b.id==='bSauve'){file.then(()=>fichier(`ou-je-l-ai-mis-${jour()}.json`,JSON.stringify({appli:'ou-je-l-ai-mis',version:VERSION,le:jour(),donnees:S}),'application/json')).then(ok=>ok&&mot('Sauvegarde prête'));return}
@@ -733,7 +810,7 @@ $('tel').addEventListener('click',e=>{if(glissa){glissa=false;return}const t=e.t
  if(d.prend){o.sorti=Date.now();delete o.carton;garder();rentrer();dessiner();return mot('Pense à le remettre')}
  if(d.remis){delete o.sorti;delete o.pret;o.date=Date.now();garder();dessiner();if(pile.length)voir();else if(focus){feuilleObjet(o);poser(o.piece,[o])}return mot('Remis à sa place')}
  if(d.oter){const i=S.objets.indexOf(o);S.objets.splice(i,1);garder();focus=null;rentrer();dessiner();return mot('Supprimé','Annuler',()=>{S.objets.splice(i,0,o);garder();dessiner()})}
- if(d.piece){const k=d.piece,n=S.objets.filter(o=>o.piece===k||pl(o)===k).length;if(S.pieces.includes(k)){if(n)return mot(`${PIECES[k].n} : ${n} objet${n>1?'s y sont rangés':' y est rangé'}`);if(!estAilleurs(k)&&S.pieces.filter(x=>!estAilleurs(x)).length<2)return;S.pieces=S.pieces.filter(x=>x!==k)}else S.pieces.push(k);garder();dessiner();return chez()}
+ if(d.piece){const k=d.piece,n=S.objets.filter(o=>o.piece===k||pl(o)===k).length;if(S.pieces.includes(k)){if(n)return mot(`${PIECES[k].n} : ${n} objet${n>1?'s y sont rangés':' y est rangé'}`,'Voir',()=>{fermerPages();ouvrirPiece(k)});if(!estAilleurs(k)&&S.pieces.filter(x=>!estAilleurs(x)).length<2)return;S.pieces=S.pieces.filter(x=>x!==k)}else S.pieces.push(k);garder();dessiner();return chez()}
  if(d.mode){S.mode=d.mode;garder();mode();return chez()}
  if('raz'in d){if(!S.objets.length)return mot('Rien à effacer');mot(moi?'Effacer tous les objets, ici et dans ton compte ?':lireC()?'Effacer tous les objets, puis dans ton compte à la reconnexion ?':'Effacer tous les objets de ce téléphone ?','Effacer',()=>{const m=S.mode;remplacer(Object.assign(neuf(),{mode:m}),'Tout est effacé');chez()});return}});
 const cur=()=>{const m=document.querySelector('#feuille [data-modif]');return m&&m.dataset.modif};
@@ -741,6 +818,8 @@ $('tel').addEventListener('change',e=>{if(e.target.type==='file'){if(e.target.id
 $('tel').addEventListener('click',()=>setTimeout(veille));
 $('tel').addEventListener('keydown',e=>{if(e.key==='Escape'){pile.length?reculer():(focus||E||T)&&rentrer()}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('piece')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Enter'&&e.target.id==='q'){const r=$('res').querySelector('.rang,[data-enquete]');if(r)r.click()}if(e.key==='Enter'&&e.target.id==='fMail')envoyerMail();if(e.key==='Enter'&&e.target.id==='fCode')validerCode()});
 $('quoi').addEventListener('input',liste);$('quoi').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('quoi').value.trim())$('liste').querySelector('[data-modele],[data-manuel]').click()});$('q').addEventListener('input',()=>{chercher()});$('fNom').addEventListener('input',pret);
+$('chez').addEventListener('input',e=>{if(e.target.id!=='fMaison')return;S.nom=e.target.value.trim().slice(0,28);$('nomMaison').textContent=S.nom||'Chez toi';garder()});
+$('chez').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fMaison'){amenage=false;chez()}});
 /* ---- compte facultatif : les mêmes objets sur plusieurs appareils ----
    L'appli travaille toujours sur S, ici. C.base est le dernier état commun avec le compte ; ce qui a changé ici = la différence
    entre C.base et S, reportée sur l'état du compte (fusion). Sans réseau, la différence attend le prochain passage.
@@ -759,7 +838,7 @@ async function hacher(){for(let l;(l=vraies()).length;)for(const d of l){const h
 /* S tel qu'il est écrit dans le compte : photos remplacées par leur empreinte, sans l'apparence (propre à l'appareil) */
 function nuage(c){const avant=new Map((c.base&&c.base.objets||[]).map(o=>[o.id,o]));
  const ph=(o,k)=>{const d=o[k],a=avant.get(o.id);if(d&&d!==1){const h=empreintes.get(d);return refusees.has(h)?null:h}return d===1?(a&&a[k])||null:c.attente[o.id+'.'+k]||null};
- const {objets,pieces,perso,cartons,amis,masques,code}=S;return JSON.parse(JSON.stringify({objets:objets.map(o=>({...o,photo:ph(o,'photo'),facture:ph(o,'facture')})),pieces,perso,cartons,amis,masques,code}))}
+ const {objets,pieces,perso,cartons,amis,masques,code}=S,nom=S.nom??undefined,facade=S.facade??undefined;return JSON.parse(JSON.stringify({objets:objets.map(o=>({...o,photo:ph(o,'photo'),facture:ph(o,'facture')})),pieces,perso,cartons,amis,masques,code,nom,facade}))}
 /* A = état commun, L = ici, D = compte. Ce qui n'a pas bougé ici suit le compte. */
 const PLACE=['piece','precis','avant','date','sorti','pret','carton','verif'];
 function fusion(A,L,D){A=A||{};const l=(x,k)=>x&&Array.isArray(x[k])?x[k]:[],idx=(x,k)=>new Map(l(x,k).map(o=>[o.id,o]));
@@ -769,14 +848,16 @@ function fusion(A,L,D){A=A||{};const l=(x,k)=>x&&Array.isArray(x[k])?x[k]:[],idx
  const liste=(k,cle=x=>x)=>{const a=new Set(l(A,k).map(cle)),i=new Set(l(L,k).map(cle)),d=new Set(l(D,k).map(cle)),r=new Map,[p,q]=J(l(A,k))===J(l(L,k))?[D,L]:[L,D];for(const x of[...l(p,k),...l(q,k)]){const c=cle(x);if((i.has(c)&&(d.has(c)||!a.has(c)))||(!i.has(c)&&!a.has(c)))r.has(c)||r.set(c,x)}return[...r.values()]};
  const cartons=parId('cartons'),nums=new Set;let max=Math.max(0,...cartons.map(c=>c.n));for(const c of cartons){if(nums.has(c.n))c.n=++max;nums.add(c.n)}
  const objets=parId('objets').map(o=>{if(o.carton&&!cartons.some(c=>c.id===o.carton))delete o.carton;return o});
- return{objets,cartons,pieces:liste('pieces').sort(),perso:liste('perso',m=>plat(m[0])),amis:liste('amis').slice(0,8),masques:liste('masques').slice(0,20),code:J(A.code??null)!==J(L.code??null)?L.code:D.code??null}}
+ /* un appareil resté en 1.3 renvoie le compte sans ces champs : leur absence n'efface rien */
+ const garde=k=>J(A[k])!==J(L[k])?L[k]:D[k]??L[k];
+ return{objets,cartons,nom:garde('nom'),facade:garde('facade'),pieces:liste('pieces').sort(),perso:liste('perso',m=>plat(m[0])),amis:liste('amis').slice(0,8),masques:liste('masques').slice(0,20),code:J(A.code??null)!==J(L.code??null)?L.code:D.code??null}}
 /* met l'état M du compte à la place de S, en gardant les photos déjà ici */
 function poserNuage(M,c){const ici=new Map(S.objets.map(o=>[o.id,o])),connues=new Map([...empreintes].map(([d,h])=>[h,d])),forme=nuage(c),avant=new Map(forme.objets.map(o=>[o.id,o])),voulu=new Map(M.objets.map(o=>[o.id,o]));
  const n=lire({...M,v:3,mode:S.mode,objets:M.objets.map(o=>({...o,photo:null,facture:null}))});if(!n)return false;const attente={};
  for(const o of n.objets)for(const k of CH){const h=voulu.get(o.id)[k]||null,a=ici.get(o.id);if(a&&(avant.get(o.id)[k]||null)===h&&a[k])o[k]=a[k];else if(h&&connues.has(h))o[k]=connues.get(h);else if(/^[0-9a-f]{40}$/.test(h))attente[o.id+'.'+k]=h}
  S=n;c.attente=attente;return true}
 /* on ne change pas les objets sous les doigts : rien n'est posé pendant une saisie, une fiche ouverte ou un « Annuler » */
-const calme=()=>!focus&&!E&&!T&&!($('mot').classList.contains('vue')&&$('mot').querySelector('button'))&&!pile.some(p=>['pQuoi','pRange','pCartons','pCode'].includes(p));
+const calme=()=>!focus&&!(amenage&&pile.includes('pChez'))&&!E&&!T&&!($('mot').classList.contains('vue')&&$('mot').querySelector('button'))&&!pile.some(p=>['pQuoi','pRange','pCartons','pCode'].includes(p));
 const redessiner=()=>{dessiner();const h=pile[pile.length-1];if(h==='pCherche')chercher();else if(h!=='pCompte'&&RENDU[h])RENDU[h]()};
 async function client(){if(sb)return sb;
  /* le navigateur garde en mémoire un chargement raté : on change d'adresse pour réessayer */
@@ -873,7 +954,7 @@ function demenager(){if(Date.now()>Date.UTC(2027,5,30)||!navigator.onLine)return
 /* ajoute aux objets d'ici ceux de l'ancienne adresse, sans doublon */
 function reunir(v){const vide=!S.objets.length,ids=new Set(S.objets.map(o=>o.id)),plus=v.objets.filter(o=>!ids.has(o.id));
  for(const o of plus)for(const c of ['photo','facture'])if(o[c]===1)o[c]=null;
- if(vide){v.masques=[...new Set(S.masques.concat(v.masques))];v.code=S.code||v.code;S=v;return plus.length}
+ if(vide){v.masques=[...new Set(S.masques.concat(v.masques))];v.code=S.code||v.code;v.nom=S.nom??v.nom;v.facade=S.facade??v.facade;S=v;return plus.length}
  let n=Math.max(0,...S.cartons.map(c=>c.n));v.cartons.filter(c=>!S.cartons.some(x=>x.id===c.id)).forEach(c=>S.cartons.push(S.cartons.some(x=>x.n===c.n)?{...c,n:++n}:(n=Math.max(n,c.n),c)));
  S.objets.push(...plus);S.pieces=[...new Set(S.pieces.concat(plus.map(o=>o.piece),v.cartons.map(c=>c.piece)))];S.perso.push(...v.perso.filter(m=>!S.perso.some(x=>plat(x[0])===plat(m[0]))));
  S.amis=[...new Set(S.amis.concat(v.amis))].slice(0,8);S.masques=[...new Set(S.masques.concat(v.masques))];S.code=S.code||v.code;return plus.length}
