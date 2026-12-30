@@ -75,7 +75,8 @@ const ESSAIS = {
     await p.click('#bChez'); await p.click('[data-page=pInv]'); await o.voir('inventaire');
     let [d] = await Promise.all([p.waitForEvent('download'), p.click('#bTele')]); assert.match(fs.readFileSync(await d.path(), 'utf8'), /Appareil photo.*640.*oui/); await p.click('#pInv .ferme');
     await p.click('[data-page=pSauve]'); [d] = await Promise.all([p.waitForEvent('download'), p.click('#bSauve')]);
-    const f = path.join(os.tmpdir(), d.suggestedFilename()); await d.saveAs(f); const lu = JSON.parse(fs.readFileSync(f)); assert.match(lu.donnees.objets[0].photo, /^data:image/);
+    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oj-')), d.suggestedFilename()); // un dossier par essai : les deux tailles tournent ensemble
+    await d.saveAs(f); const lu = JSON.parse(fs.readFileSync(f)); assert.match(lu.donnees.objets[0].photo, /^data:image/);
     await p.click('#pSauve .ferme'); await p.click('[data-raz]'); await o.voir('effacer'); await p.click('#mot button'); await o.message('Tout est effacé'); assert.equal((await o.lu()).objets.length, 0);
     await p.click('[data-page=pSauve]'); await p.setInputFiles('#f4', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') }); await o.message("n'est pas une sauvegarde");
     await p.setInputFiles('#f4', f); await o.message('1 objet repris'); await p.waitForTimeout(300); await p.reload(); await p.click('#bCherche'); await p.waitForSelector('#res img');
