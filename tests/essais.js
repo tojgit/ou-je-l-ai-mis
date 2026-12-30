@@ -19,6 +19,7 @@ async function essai(b, nom, taille, f, options = {}) {
     if (u.origin === SITE && u.pathname === '/carnet/articles.json') return r.fulfill({ json: [], headers: { 'access-control-allow-origin': '*' } });
     return r.abort();
   });
+  if (nom !== 'tuto') await c.addInitScript(k => { try { localStorage[k] ??= '["tour","fiche","chez"]'; } catch {} }, CLE + '.tuto'); // le tour guidé a son propre essai
   const p = await c.newPage(), erreurs = []; p.setDefaultTimeout(8000); p.on('pageerror', e => erreurs.push(e.message));
   const o = {
     voir: async n => { if (VUES) { await p.waitForTimeout(350); await p.screenshot({ path: `${VUES}/${nom}-${taille.width}-${n}.png` }); } },
@@ -186,6 +187,24 @@ const ESSAIS = {
     await poser('cave'); await p.click('#bOk'); await p.waitForSelector('[data-prend]'); await o.maison(); await poser('garage'); await p.click('#bOk'); await p.waitForSelector('[data-prend]'); await o.maison(); await poser('garage'); await p.waitForSelector('#feuille.vue [data-prend]'); assert.equal((await o.lu()).objets.length, 4);
     // en supprimer un laisse l'autre
     await p.click('[data-oter]'); assert.deepEqual((await o.lu()).objets.filter(x => x.nom === 'Valises').map(x => x.piece), ['cave']);
+  },
+  async tuto(p, o) {
+    // première visite : le tour s'ouvre seul, avance avec Suivant, tient dans l'écran et ne revient pas
+    const dedans = () => p.evaluate(() => { const t = document.querySelector('#tel').getBoundingClientRect(), b = document.querySelector('.bulle1').getBoundingClientRect(), h = document.querySelector('#tour .trou').getBoundingClientRect(); return b.top >= t.top && b.bottom <= t.bottom && h.left >= t.left && h.right <= t.right && h.bottom <= t.bottom; }), calme = () => p.waitForTimeout(450);
+    await p.waitForSelector('#tour'); const n = await p.locator('#tour .points i').count(); assert.equal(n, 6);
+    for (let i = 0; i < n; i++) { await calme(); assert.ok(await dedans(), 'étape ' + i); await o.voir('tour' + i); if (i === 1) { await p.mouse.click(30, 300); assert.equal(await p.locator('.page.vue,#feuille.vue').count(), 0); } await p.click('[data-suivant]'); }
+    assert.equal(await p.locator('#tour').count(), 0); await p.reload(); await p.waitForSelector('#scene .piece'); await p.waitForTimeout(1300); assert.equal(await p.locator('#tour').count(), 0);
+    // la bulle de « Chez toi » vient une fois
+    await p.click('#bChez'); await p.waitForSelector('#tour'); await calme(); assert.ok(await dedans()); await o.voir('chez'); await p.click('[data-suivant]'); await calme(); assert.ok(await dedans()); await p.click('[data-suivant]'); await p.click('.page.vue .ferme'); await p.click('#bChez'); await p.waitForTimeout(900); assert.equal(await p.locator('#tour').count(), 0);
+    // on peut le revoir, le passer au clavier
+    await p.click('[data-tour]'); await p.waitForSelector('#tour'); assert.equal(await p.locator('.page.vue').count(), 0); await p.keyboard.press('Tab'); await p.keyboard.press('Escape'); assert.equal(await p.locator('#tour').count(), 0);
+    // la fiche d'un objet : pas au premier, seulement pour qui n'a pas passé le tour
+    await o.ranger('Tente'); await p.waitForSelector('[data-prend]'); await o.maison(); await o.ranger('Valises'); await p.waitForSelector('[data-prend]'); await p.waitForTimeout(1500); assert.equal(await p.locator('#tour').count(), 0); await o.maison();
+    await p.evaluate(k => { localStorage[k] = '["tour"]'; }, CLE + '.tuto'); await p.click('#bCherche'); await p.click('#res .rang'); await p.waitForSelector('#tour'); await calme(); assert.ok(await dedans()); await o.voir('fiche'); await p.click('[data-suivant]'); await calme(); assert.ok(await dedans()); await p.click('[data-suivant]'); await o.maison();
+    // quelqu'un qui a déjà des objets voit une simple annonce
+    await p.evaluate(k => localStorage.removeItem(k), CLE + '.tuto'); await p.reload(); await o.message('Nouveau'); assert.equal(await p.locator('#tour').count(), 0); await p.click('#mot button'); await p.waitForSelector('#tour'); await p.click('[data-passe]');
+    // une adresse directe n'est pas interrompue
+    await p.evaluate(() => localStorage.clear()); await p.goto(U + '?chercher'); await p.waitForSelector('#pCherche.vue'); await p.waitForTimeout(1200); assert.equal(await p.locator('#tour').count(), 0);
   },
   async piecesCompte(p, o, c) {
     // les pièces créées et retouchées suivent le compte ; un appareil resté en 1.4 ne les perd pas
