@@ -511,6 +511,9 @@ function ailleurs(P){const s=P.sol,g=[];
  if(P.r.voiture)g.push(fx(`<path d="M${A+62} ${s+66}L${A+86} ${s+6}q3-10 14-10h158q11 0 16 10l30 60z" fill="#cf5f49"/><rect x="${A+14}" y="${s+56}" width="336" height="61" rx="25" fill="#cf5f49"/>`,4)+`<path d="M${A+38} ${s+62}h270" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".3"/><path d="M${A+16} ${s+96}h332" stroke="#9e402f" stroke-width="5"/>`+fx(`<rect x="${A+336}" y="${s+70}" width="13" height="15" rx="5" fill="#ffe08a"/><rect x="${A+14}" y="${s+70}" width="9" height="15" rx="4" fill="#7b2432"/>`)+`<path d="M${A+349} ${s+77}l130-24v66z" fill="#ffe7a0" style="opacity:calc(var(--etoiles)*.3)"/>`+fx([62,306].map(x=>`<circle cx="${A+x}" cy="${s+116}" r="21" fill="#22292c"/><circle cx="${A+x}" cy="${s+116}" r="10" fill="#dfe3dc"/><circle cx="${A+x}" cy="${s+116}" r="3" fill="#22292c"/>`).join('')));
  return g.join('')}
 const niche=()=>{const l=S.objets.filter(o=>!cartonDe(o)&&!estAilleurs(o.piece)&&S.pieces.includes(o.piece)).sort((a,b)=>b.date-a.date)[0];return l?l.piece:['salon','chambre','cuisine'].find(k=>S.pieces.includes(k))};
+/* le nom d'une pièce, coupé s'il ne tient pas dans sa largeur (mesuré dans la police des noms) */
+const toise=document.createElement('canvas').getContext('2d');
+function raccourcir(t,l){toise.font='600 12.5px Figtree,sans-serif';const tient=x=>toise.measureText(x).width<=l;if(tient(t))return t;let n=t.length-1;while(n>1&&!tient(t.slice(0,n).trim()+'…'))n--;return t.slice(0,n).trim()+'…'}
 function chambre(P,k){const a=P.r[k],p=PIECES[k],n=dans(k).length,x=a.x,y=a.y,w=a.w,h=a.h,cx=x+w/2,sol=y+h,g=genre(k),e=Math.min(1,w/106)*(a.toit?1:.92),by=w<95?y+12:sol+10,v=k==='voiture',i=Math.min(11,w*.1),f=10;
  const forme=c=>a.toit?`<path class="${c}" d="M34 ${sol} 180 ${y+6} 326 ${sol}z"`:`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${v?9:1}"`,ht=a.toit?y+6:y,lh=a.toit?26:12,et=w*(a.toit?.16:.34),mo=MOTIFS[g];
  let o=`<g class="piece" data-p="${k}" tabindex="0" role="button" aria-label="${esc(p.n)}, ${n} objet${n>1?'s':''}">`;
@@ -523,7 +526,7 @@ function chambre(P,k){const a=P.r[k],p=PIECES[k],n=dans(k).length,x=a.x,y=a.y,w=
  const ch=P.chat===k?`<g transform="translate(${a.toit?232:x+w-20} ${sol-2}) scale(.62)">`:'';if(ch)o+=ch+CHAT+'</g>';
  o+=`${forme('nuit')}/>`;if(ch)o+=ch+YEUX+'</g>';
  o+=`<path class="cone" d="M${cx-9} ${ht+lh+9}h18L${cx+et} ${sol}H${cx-et}z"/><circle class="halo" cx="${cx}" cy="${ht+lh+11}" r="${Math.min(30,h*.33)}"/><path d="M${cx} ${ht}v${lh}" stroke="${ENCRE}" stroke-width="1.500"/><path class="abat" d="M${cx-11} ${ht+lh+10}q0-11 11-11t11 11z"/>`;
- const bx=x+w-(a.toit?24:11),place=a.toit?40:Math.floor((w-(n&&w>=95?26:6))/5.7),court=p.n.length>place?p.n.slice(0,place-1).trim()+'…':p.n;
+ const bx=x+w-(a.toit?24:11),court=raccourcir(p.n,a.toit?210:w-5-(n&&w>=95?21:0));
  return o+`${forme('cadre')}/><g class="poses"></g><rect x="${x}" y="${sol}" width="${w}" height="${D}" fill="transparent"/><g class="plaque"><text class="nom" ${v||g==='box'||a.toit?'':'style="fill:var(--nomc)"'} x="${x+(a.toit?18:5)}" y="${sol+14.5}">${esc(court)}</text>${n?`<circle cx="${bx}" cy="${by}" r="8" fill="var(--lampe)"/><text class="num" text-anchor="middle" x="${bx}" y="${by+4}">${n}</text>`:''}</g></g>`}
 const svg=$('scene');let cote=0,P,vb=null,focus=null,raf=0;
 const pieceEl=k=>svg.querySelector(`[data-p="${k}"]`);
