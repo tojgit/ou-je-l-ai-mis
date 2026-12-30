@@ -24,11 +24,12 @@
 :root[data-mode=clair]{color-scheme:light}:root[data-mode=sombre]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:light-dark(#a3c8c8,#06151b);color:var(--encre);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center}
+body{background:light-dark(#a3c8c8,#06151b);color:var(--encre);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:100%;place-items:center}
 button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 :focus-visible{outline:3px solid var(--lampe);outline-offset:2px}
 h1,h2{font-family:Gabarito,Figtree,sans-serif;font-weight:800;margin:0;line-height:1.05;letter-spacing:-.01em}
-#tel{position:relative;width:100%;height:100dvh;overflow:clip;background:linear-gradient(var(--ciel),var(--ciel2) 70%)}
+/* 100 %, pas 100dvh : dans l'appli installée sur Android, dvh compte aussi la barre d'état et le bas passe sous l'écran */
+#tel{position:relative;width:100%;height:100%;overflow:clip;background:linear-gradient(var(--ciel),var(--ciel2) 70%)}
 @media(min-width:620px) and (min-height:640px){#tel{width:392px;height:min(820px,94vh);border-radius:42px;box-shadow:0 0 0 9px var(--mur2)}}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .piece{cursor:pointer;outline:none}
@@ -389,7 +390,7 @@ const LISTE=[
 const FACADES={canard:['Bleu canard',''],brique:['Brique','#8a3b2c'],sapin:['Vert sapin','#2f5a45'],lavande:['Lavande','#5b4f7d'],ocre:['Ocre','#a3661b'],rose:['Vieux rose','#94485f']};
 const TOITS={tuile:['Tuiles',''],ardoise:['Ardoise','#4f5d66'],bois:['Bois','#8a5f3e'],mousse:['Mousse','#5f7f58'],zinc:['Zinc','#7f929b'],prune:['Prune','#6d3f5c']},MURS=['#7888b3','#7fb0a8','#8a9f68','#d0a94f','#c28a5c','#bb6a55','#cf8e84','#a87792','#9c86b8','#8797a0'];
 const HEXA=/^#[0-9a-f]{6}$/i,coul=(T,x)=>HEXA.test(x)?x:x&&T[x]?T[x][1]:'';
-const VERSION='1.6.0',CLE='ouJeLaiMis.v1',DEF=['grenier','chambre','sdb','bureau','salon','cuisine','entree','cave','garage','voiture','parents'];
+const VERSION='1.6.1',CLE='ouJeLaiMis.v1',DEF=['grenier','chambre','sdb','bureau','salon','cuisine','entree','cave','garage','voiture','parents'];
 const neuf=()=>({v:3,objets:[],pieces:DEF.slice(),mode:'auto',perso:[],cartons:[],amis:[],masques:[],code:null,nom:null,facade:null,toit:null,maisons:[],lieux:[],salles:[],retouches:[],vue:''});
 /* ne garde d'une sauvegarde (téléphone ou fichier) que ce que l'appli comprend ; null si ce n'en est pas une */
 const DESSIN=k=>Object.hasOwn(ILLU,k)?k:'boite',PHOTO=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
