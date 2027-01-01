@@ -39,6 +39,21 @@ essai.autre = async (c, f) => {
 };
 
 const ESSAIS = {
+  async zoom(p) { // en entrant dans une pièce, chaque lueur va dans un seul sens et aucune opacité n'est animée en CSS dans la maison (trop de couches : les pièces clignotaient)
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    for (const q of ['#scene [data-p=salon]', '#retour']) {
+      const r = await p.evaluate(q => new Promise(fin => {
+        const scene = document.querySelector('#scene'), l = [...scene.querySelectorAll('.nuit,.cone,.halo,.plaque')], h = l.map(() => []); let anims = 0, images = 0;
+        document.querySelector(q).dispatchEvent(new MouseEvent('click', { bubbles: true })); const t0 = performance.now();
+        requestAnimationFrame(function pas(t) {
+          l.forEach((e, i) => h[i].push(+getComputedStyle(e).opacity)); images++; if (scene.classList.contains('bouge')) anims = Math.max(anims, scene.getAnimations({ subtree: true }).filter(a => a.transitionProperty !== 'fill').length);
+          if (t - t0 < 1100) return requestAnimationFrame(pas);
+          fin({ anims, images, fini: !scene.classList.contains('bouge'), change: h.filter(x => Math.abs(x[0] - x.at(-1)) > .1).length, sautent: h.filter(x => x.some((v, i) => i && v - x[i - 1] > .002) && x.some((v, i) => i && x[i - 1] - v > .002)).length });
+        });
+      }), q);
+      assert(r.images > 5 && r.change > 3, JSON.stringify(r)); assert.deepEqual([r.sautent, r.anims, r.fini], [0, 0, true], q + ' ' + JSON.stringify(r));
+    }
+  },
   async ecran(p, o) { // appli installée sur Android : la place visible fait une barre d'état de moins que 100vh, rien ne doit passer dessous
     await p.addStyleTag({ content: 'html{height:calc(100% - 47px)!important}' }); const bas = p.viewportSize().height - 47;
     const dedans = async q => { const b = await p.locator(q).first().boundingBox(); assert(b && b.y >= 0 && b.y + b.height <= bas + .5, `${q} dépasse : ${JSON.stringify(b)}, visible ${bas}`); };
